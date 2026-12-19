@@ -1,7 +1,8 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type MouseEvent, type TouchEvent } from "react";
 import type { ProjectCollection } from "@/types/media";
-import { Media, mediaLabel as label, mediaSizes } from "@/components/media";
+import { Media, mediaLabel as label } from "@/components/media";
+import { mediaSizes } from "@/lib/media-sizes";
 type Selection = { slug: string; name: string; category: string };
 type PortfolioState = {
   category: string; setCategory: (value: string) => void;

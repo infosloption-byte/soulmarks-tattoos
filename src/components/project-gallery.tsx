@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type TouchEvent } from "react";
-import { Media, mediaLabel as label, mediaSizes } from "@/components/media";
+import { Media, mediaLabel as label } from "@/components/media";
+import { mediaSizes } from "@/lib/media-sizes";
 import type { MediaItem, ProjectMedia } from "@/types/media";
 type Status = { text: string; url?: string; kind?: "copy" | "external" };
 const blank: Status = { text: "" };
