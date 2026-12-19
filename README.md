@@ -37,3 +37,7 @@ Next.js 16 App Router, React and TypeScript. Statically generated public routes,
 
 ## v0.5.1 — native React interactions, first pass
 Shared navigation, portfolio filters and image/video preview, and consultation form now use typed React components and state. Existing markup, labels, style rules, links and media remain unchanged. The compatibility runtime still owns project detail media viewers, featured/studio media fallback, heading fitting and scroll effects; those are intentionally deferred to keep changes small. The original v0.4.2 HTML and scripts remain reference fixtures. No backend or database.
+
+
+## v0.5.2 — media optimization
+Native React project detail gallery and full-screen viewer, keyboard/touch navigation, deep links, share fallback and original-file downloads. Shared image/video component uses Next.js responsive WebP optimization at quality 85 for studio and real project photos, with original-file fallback, explicit intrinsic dimensions, and lazy thumbnails. SVG concepts, source files, static page content and original CSS remain unchanged. Project video elements use preload=none; the homepage wide reel is unchanged. A remaining compatibility script handles scroll effects, heading fit and studio/featured fallback. Browser and performance acceptance testing required before promotion.

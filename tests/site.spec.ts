@@ -56,3 +56,32 @@ test("React consultation prefill", async ({page}) => {
   await expect(page.locator('textarea[name="idea"]')).toHaveValue("I am interested in a design inspired by Oni Flame. ");
   await expect(page.locator('#style')).toHaveValue("Black & grey");
 });
+
+test("native detail viewer and deep link", async ({page})=>{
+  await page.goto("/works/oni-flame/?media=2");
+  await expect(page.locator("#mediaFull")).toBeVisible();
+  await expect(page.locator("#fullCount")).toHaveText("2 / 3");
+  await expect(page.locator("#fullDownload")).toHaveAttribute("href","/media/oni-flame-2.webp");
+  await page.locator("#fullNext").click();
+  await expect(page.locator("#fullCount")).toHaveText("3 / 3");
+  await page.locator("#mediaFull .close").click();
+  await expect(page.locator("#mediaFull")).not.toBeVisible();
+  await expect(page.locator("#mediaCount")).toContainText("03 / 03");
+  await page.locator("#thumbs button").first().click();
+  await expect(page.locator("#fullCount")).toHaveText("1 / 3");
+});
+test("original download and responsive optimized photo", async ({page})=>{
+  await page.goto("/works/oni-flame/");
+  await expect(page.locator("#stageContent img")).toHaveAttribute("data-original-src","/media/oni-flame-1.webp");
+  await expect(page.locator("#stageContent img")).toHaveAttribute("srcset",/_next\/image/);
+  await expect(page.locator("#downloadMedia")).toHaveAttribute("href","/media/oni-flame-1.webp");
+  await expect(page.locator("#thumbs button")).toHaveCount(3);
+  await expect.poll(()=>page.locator("#stageContent img").evaluate((el:HTMLImageElement)=>el.complete && el.naturalWidth>0)).toBe(true);
+});
+test("concept project retains four items and defers video",async ({page})=>{
+  await page.goto("/works/night-flight/");
+  await expect(page.locator("#thumbs button")).toHaveCount(4);
+  await page.locator("#thumbs button").last().click();
+  await expect(page.locator("#mediaFull video")).toHaveAttribute("preload","none");
+  await expect(page.locator("#fullDownload")).toHaveAttribute("href","/media/brand-preview.mp4");
+});

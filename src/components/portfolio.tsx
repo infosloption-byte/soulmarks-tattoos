@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type MouseEvent, type TouchEvent } from "react";
-import type { MediaItem, ProjectCollection } from "@/types/media";
+import type { ProjectCollection } from "@/types/media";
+import { Media, mediaLabel as label, mediaSizes } from "@/components/media";
 type Selection = { slug: string; name: string; category: string };
 type PortfolioState = {
   category: string; setCategory: (value: string) => void;
@@ -43,13 +44,6 @@ export function PortfolioCard({ className, category, children }: { className: st
   };
   return <article className={className} data-cat={category} hidden={state.category !== "all" && state.category !== category} onClick={onClick}>{children}</article>;
 }
-function label(item: MediaItem) { return item.caption || (item.type === "video" ? "Video" : "Image"); }
-function Media({ item, concept, thumb = false }: { item: MediaItem; concept: string | null; thumb?: boolean }) {
-  if (item.type === "concept") return <div className="art"><svg viewBox="0 0 240 260" aria-hidden="true" style={{overflow:"hidden"}}><use href={"#" + concept} transform={"translate(120 130) scale(" + (item.zoom || 1) + ") translate(-120 -130)"} /></svg></div>;
-  if (item.type === "video" && !thumb) return <video controls playsInline preload="metadata" src={item.src} poster={item.poster}>{item.captions && <track kind="captions" srcLang="en" label="English" src={item.captions}/>}</video>;
-  if (item.type === "video" && !item.poster) return <span>▶ VIDEO</span>;
-  return <img src={item.type === "video" ? item.poster : item.src} alt={item.alt || item.caption || "Soulmarks artwork"} loading={thumb ? "lazy" : "eager"} decoding="async" width={item.width} height={item.height}/>;
-}
 export function ProjectPreview() {
   const { selected, projects, close } = usePortfolio();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -85,7 +79,7 @@ export function ProjectPreview() {
     const dx = point.clientX - touch.current.x, dy = point.clientY - touch.current.y;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) move(index + (dx < 0 ? 1 : -1));
   };
-  return <dialog ref={dialog} className="dialog project-preview" id="detail" aria-labelledby="detailTitle" onClose={onClose} onClick={event => { if (event.target === event.currentTarget) dismiss(); }} onKeyDown={event => {
+  return <dialog ref={dialog} className="dialog project-preview" id="detail" aria-labelledby="detailTitle" onClose={onClose} onCancel={pause} onClick={event => { if (event.target === event.currentTarget) dismiss(); }} onKeyDown={event => {
     if (event.target instanceof Element && event.target.closest("video")) return;
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); move(index + (event.key === "ArrowRight" ? 1 : -1)); }
   }}>
@@ -100,7 +94,7 @@ export function ProjectPreview() {
       <button type="button" className="preview-arrow" id="previewNext" aria-label="Next media" disabled={items.length === 1} onClick={() => move(index + 1)}>→</button>
     </div>
     <div id="previewThumbs" className="preview-thumbs" role="group" aria-label="Project media">
-      {project && items.map((entry,i) => <button key={i} type="button" className="preview-thumb" aria-label={"Show " + label(entry)} aria-pressed={index === i} onClick={() => move(i)}><Media item={entry} concept={project.concept} thumb/>{entry.type === "video" && <span className="video-badge">▶ VIDEO</span>}</button>)}
+      {project && items.map((entry,i) => <button key={i} type="button" className="preview-thumb" aria-label={"Show " + label(entry)} aria-pressed={index === i} onClick={() => move(i)}><Media item={entry} concept={project.concept} thumb sizes={mediaSizes.previewThumb}/>{entry.type === "video" && <span className="video-badge">▶ VIDEO</span>}</button>)}
     </div>
     <p id="previewDescription">{selected ? (project?.concept ? "Illustrative concept only. Discuss a custom design with the studio." : "Soulmarks studio work. Explore the project photographs and any available videos.") : ""}</p>
     <div className="actions">
