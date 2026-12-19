@@ -1,0 +1,14 @@
+{
+  "redirects": [
+    {
+      "source": "/book",
+      "destination": "/contact/",
+      "permanent": true
+    },
+    {
+      "source": "/book/",
+      "destination": "/contact/",
+      "permanent": true
+    }
+  ]
+}
