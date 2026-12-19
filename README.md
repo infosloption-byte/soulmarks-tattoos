@@ -29,3 +29,7 @@ Process page uses section 01, moves introductory copy into the right side of the
 
 ## v0.4.2
 Unified the homepage, Work, Studio, Process and Contact H1 typography with one shared responsive size scale based on the homepage hero. Main titles wrap rather than shrink independently; secondary headings retain their existing fit behavior.
+
+
+## v0.5.0 — Next.js migration preview
+Next.js 16 App Router, React and TypeScript. Statically generated public routes, no custom backend or database. This first parity release preserves the accepted v0.4.2 HTML source as build-time content fixtures, with shared server-rendered React components and the original CSS, media, fonts, and interaction scripts. The prepare script copies the exact existing assets into public/ and generates typed page data. The original native document navigation remains intentional for script compatibility. Run npm install, npm run dev or npm run build; run npm run typecheck and npx playwright install before npm test. The old homepage reel is unchanged because the replacement binary has not been uploaded intact. Preview must pass regression and visual review before production promotion.
