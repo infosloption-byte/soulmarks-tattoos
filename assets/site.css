@@ -132,3 +132,11 @@ body{overflow-x:clip}.top .brand img,.site-footer .brand img{clip-path:circle(28
 @media(min-width:1201px) and (max-width:1350px){.navlinks{font-size:13px;letter-spacing:.06em;gap:16px}.nav>.btn{padding-inline:18px}}
 @media(max-width:800px){.studio-intro .secthead h1{font-size:clamp(48px,10vw,84px);text-align:center}.studio-intro{padding-top:36px}}
 @media(max-width:480px){.studio-intro .secthead h1{font-size:clamp(48px,12vw,64px)}.hero h1.hero-title{font-size:clamp(46px,12.6vw,65px)}}
+
+/* v0.3.3 — consistent condensed headline typography; colour is the sole accent. */
+.hero h1.hero-title .hero-accent,
+.secthead h2 em,.manifesto h2 em,.booking h2 em,.pagehead h1 em,.mini-cta h2 em,.video-caption h3 em,.reel-empty h3 em,.studio-intro .secthead h1 em{
+ font:inherit;letter-spacing:inherit;line-height:inherit;text-transform:inherit;color:var(--red);font-style:normal;display:inline;transform:none;vertical-align:baseline;margin:0;
+}
+/* Retain the established darker red on the bone-white philosophy section. */
+.manifesto h2 em{color:#c71c26}
