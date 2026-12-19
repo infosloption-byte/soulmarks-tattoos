@@ -17,3 +17,7 @@ Real studio photograph, original 9:16 studio reel (H.264/AAC with fast-start), a
 
 ## v0.3.9
 Simplified Process and Contact opening headings; retained all six steps, consultation form and booking anchor.
+
+
+## v0.4.0
+Shared project preview slider on Home and Our Work, including real Oni Flame photos, mixed media, controls, thumbnails and optional detail navigation. Restored the landscape homepage player; existing reel stays active until replacement MP4 is uploaded intact.
