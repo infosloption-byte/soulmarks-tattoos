@@ -13,3 +13,7 @@ Four-column desktop archive, consolidated contact with legacy book redirect, mix
 
 ## v0.3.8
 Real studio photograph, original 9:16 studio reel (H.264/AAC with fast-start), and Oni Flame black-and-grey project with three photographs. Existing artwork remains labelled as concepts. Real studio media supplied by the owner. Studio history and artist profiles still need confirmed details. The reel is not associated with a particular project unless confirmed.
+
+
+## v0.3.9
+Simplified Process and Contact opening headings; retained all six steps, consultation form and booking anchor.
