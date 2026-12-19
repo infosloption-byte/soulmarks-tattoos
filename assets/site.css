@@ -140,3 +140,21 @@ body{overflow-x:clip}.top .brand img,.site-footer .brand img{clip-path:circle(28
 }
 /* Retain the established darker red on the bone-white philosophy section. */
 .manifesto h2 em{color:#c71c26}
+
+/* v0.3.4 — dedicated circular brand assets; stronger homepage contact strip */
+.top .brand img,.site-footer .brand img{width:58px;height:58px;object-fit:contain;clip-path:none;transform:none;margin-right:0;filter:none;box-shadow:none;flex:none}
+.hero-art{width:100%;max-width:660px}
+.hero-art>img.hero-logo{display:block;width:85%;max-width:none;height:auto;aspect-ratio:1;object-fit:contain;clip-path:none;transform:none;filter:none;box-shadow:none;image-rendering:auto;border-radius:50%;position:relative;z-index:1}
+.hero-art:before{width:89%}.hero-art:after{width:78%}
+.letter-ring{inset:0;width:100%;height:100%}
+.hero-foot{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);padding-bottom:34px}
+.hero-foot>div,.hero-foot>a{display:flex;flex-direction:column;justify-content:center;gap:9px;min-width:0;padding:21px clamp(14px,1.5vw,26px);border-top:1px solid #514141;border-bottom:1px solid #514141}
+.hero-foot>div+*,.hero-foot>a+*{border-left:1px solid #393030}
+.hero-foot small{font:600 12px/1.4 var(--mono);letter-spacing:.16em;color:var(--paper);margin:0}
+.hero-foot b{font:clamp(23px,1.65vw,30px)/1.25 var(--cond);letter-spacing:0;overflow-wrap:normal}
+.hero-foot .hero-location b,.hero-foot .hero-whatsapp b{color:var(--red)}
+.hero-foot .hero-location:hover b,.hero-foot .hero-whatsapp:hover b{color:var(--paper)}
+.hero-foot a:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+@media(max-width:1200px){.top .brand img{width:49px;height:49px}.hero-art{max-width:570px}.hero-foot b{font-size:clamp(20px,2.25vw,27px)}}
+@media(max-width:800px){.hero-art{width:min(92%,460px);margin-inline:auto}.hero-foot{grid-template-columns:1fr;padding-bottom:20px}.hero-foot>div,.hero-foot>a{padding:15px 0;border-left:0;border-bottom:0;gap:7px}.hero-foot>a:last-child{border-bottom:1px solid #514141}.hero-foot small{font-size:11px}.hero-foot b{font-size:clamp(23px,4.8vw,28px);overflow-wrap:anywhere}}
+@media(max-width:480px){.top .brand img{width:42px;height:42px}.hero-art{width:94%;max-width:370px}.hero-foot b{font-size:23px}}
