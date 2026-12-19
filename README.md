@@ -4,3 +4,6 @@ Static multi-page website. Preview using `python -m http.server 8000`. Add studi
 
 ## v0.3.0 Flash wall
 Reconstructed from the supplied Claude screenshots and transcript. Uses Anton, Pirata One, IBM Plex Mono and Inter from Google Fonts with system fallbacks; all project media and booking behavior remain intact. Reference mobile layout is left-aligned. Actual client media still needs to be supplied.
+
+## v0.3.1
+Separate studio and process pages, FAQs and general NZ health guidance, compact headers and responsive inline headings. Studio photos and artist profiles use approved data in assets/media.js. The brand preview is an original animation, not actual studio work. Replace featured video data when real footage is available.
