@@ -185,3 +185,7 @@ body{overflow-x:clip}.top .brand img,.site-footer .brand img{clip-path:circle(28
 @media(max-width:1100px){.booking{grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:28px}.booking h2.booking-title{font-size:clamp(42px,5.5vw,68px)}}
 @media(max-width:800px){.booking{grid-template-columns:minmax(0,1fr);gap:26px;padding-block:40px}.booking h2.booking-title{font-size:clamp(42px,8vw,64px);text-align:center}.booking .consult{justify-self:center;max-width:460px}.booking .contact-lines{margin-inline:auto}.booking .contact-lines b{font-size:16px}}
 @media(max-width:480px){.booking{gap:22px;padding-block:34px}.booking h2.booking-title{font-size:clamp(38px,10.6vw,49px)}.booking .consult{--card-pad:18px;gap:11px}.booking .consult .two{grid-template-columns:1fr;gap:11px}.booking .consult textarea{min-height:80px}.booking .contact-lines{margin-top:18px}.booking .contact-lines b{font-size:15px}}
+
+/* Keep the two title phrases in their original colours and stack narrow tablets. */
+.booking h2.booking-title>span{color:inherit}
+@media(min-width:801px) and (max-width:960px){.booking{grid-template-columns:minmax(0,1fr);gap:28px}.booking>div:first-child{text-align:center}.booking .eyebrow{justify-content:center}.booking>div:first-child>p,.booking .contact-lines{margin-inline:auto}.booking .consult{justify-self:center}}
