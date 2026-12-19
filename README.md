@@ -10,3 +10,6 @@ Separate studio and process pages, FAQs and general NZ health guidance, compact 
 
 ## v0.3.7
 Four-column desktop archive, consolidated contact with legacy book redirect, mixed media lightbox, share URLs and per-item downloads. Existing concepts are downloadable SVGs; the MP4 is a labelled brand sample, not client footage. Add approved images and videos in assets/media.js. External downloads require CORS; set download:false to disable.
+
+## v0.3.8
+Real studio photograph, original 9:16 studio reel (H.264/AAC with fast-start), and Oni Flame black-and-grey project with three photographs. Existing artwork remains labelled as concepts. Real studio media supplied by the owner. Studio history and artist profiles still need confirmed details. The reel is not associated with a particular project unless confirmed.

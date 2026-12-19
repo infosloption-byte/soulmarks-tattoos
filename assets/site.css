@@ -219,3 +219,22 @@ body{overflow-x:clip}.top .brand img,.site-footer .brand img{clip-path:circle(28
 .contact-grid{padding-top:32px}.compact-head+.booking{padding-top:36px}.booking{scroll-margin-top:100px}
 .media-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.media-actions .btn{flex:1 1 140px;min-height:44px;padding:10px 12px;text-align:center}.media-status{font:12px/1.5 var(--sans);color:var(--muted);overflow-wrap:anywhere;margin:8px 0}.media-status:empty{display:none}.media-status input{display:block;width:100%;max-width:100%;background:#222;color:var(--paper);border:1px solid #666;padding:8px;font:12px var(--mono)}.media-status a{text-decoration:underline}.gallery-kicker{margin-top:24px}.thumbs{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}.media-thumb{position:relative;min-width:0;padding:6px;align-content:start}.media-thumb img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#171515}.thumb-caption{display:block;overflow-wrap:anywhere;font:10px/1.4 var(--mono)}.video-badge{position:absolute;top:10px;left:10px;background:#111;color:var(--paper);padding:4px;font:9px var(--mono)}.media-stage:has(video) .zoom-media{display:block}.media-stage #stageContent:has(img){cursor:zoom-in}.media-full #fullContent img,.media-full #fullContent video{display:block;max-width:100%;width:100%;height:auto;max-height:62dvh;object-fit:contain;background:#0a0909}.media-full{padding:clamp(14px,2vw,28px);max-height:calc(100dvh - 24px)}.media-full h3{font:clamp(20px,3vw,36px)/1.15 var(--cond);margin:4px 48px 14px 0;text-align:left;overflow-wrap:anywhere}.media-full .close{min-height:44px;min-width:44px}
 @media(max-width:480px){.thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}.media-full #fullContent img,.media-full #fullContent video{max-height:48dvh}.media-actions .btn{flex-basis:120px}}
+
+/* v0.3.8 — genuine studio media, portrait reel and actual tattoo project */
+.real-reel{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);max-width:1050px;gap:clamp(26px,5vw,72px);margin-inline:auto;width:100%;align-items:center}
+.real-reel .portrait-player{width:min(100%,340px);margin-inline:auto;min-width:0;aspect-ratio:9/16;border:1px solid #8c393e;overflow:hidden;background:#0b0b0b}
+.real-reel .portrait-player video{width:100%;height:100%;aspect-ratio:9/16;object-fit:contain;display:block;background:#0b0b0b}
+.real-reel .video-caption{min-width:0}.real-reel .video-caption h3{font-size:clamp(32px,4.5vw,62px);line-height:1.08}
+.reel-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.studio-photo-feature{display:grid;grid-template-columns:1fr;max-width:1100px;margin-inline:auto}
+.studio-photo-feature figure{margin:0;border:1px solid #80796f;background:#161414;padding:8px;box-shadow:0 14px 34px #0002}
+.studio-photo-feature img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}
+.studio-photo-feature figcaption{padding:14px 10px 8px;color:var(--paper);font:11px/1.6 var(--mono);letter-spacing:.08em}
+.wall .actual-work{--sheet:#211e1e;--sheet-ink:var(--paper)}.wall .actual-work .sheet-top{font-size:9px;letter-spacing:.06em}
+.wall .actual-work .art.actual-art{display:block;overflow:hidden;position:relative}.wall .actual-work .art.actual-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.wall .actual-work .art.actual-art:after{content:"SOULMARKS / STUDIO WORK";background:#131212e8;color:var(--paper);padding:5px 7px;bottom:8px;left:8px;font-size:8px;opacity:1}
+.wall .actual-work .art.actual-art:before{display:none}.wall .actual-work .tile{cursor:pointer;text-decoration:none}
+[data-project="oni-flame"] .media-stage img{aspect-ratio:1;object-fit:contain;background:#151313}
+[data-project="oni-flame"] .media-thumb img{aspect-ratio:1;object-fit:contain}
+@media(max-width:800px){.real-reel{grid-template-columns:1fr;gap:22px}.real-reel .video-caption{text-align:center}.reel-links{justify-content:center}.real-reel .portrait-player{width:min(100%,310px)}.studio-photo-feature figure{padding:5px}}
+@media(max-width:480px){.real-reel .portrait-player{width:min(100%,300px)}.real-reel .video-caption h3{font-size:34px}.reel-links{display:grid;grid-template-columns:1fr}.studio-photo-feature figcaption{font-size:10px}}
