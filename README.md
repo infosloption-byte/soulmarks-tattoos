@@ -25,3 +25,7 @@ Shared project preview slider on Home and Our Work, including real Oni Flame pho
 
 ## v0.4.1
 Process page uses section 01, moves introductory copy into the right side of the pagehead, and removes the redundant journey header. Contact restores the branded compact pagehead with one main heading, retaining the consultation form and booking anchor.
+
+
+## v0.4.2
+Unified the homepage, Work, Studio, Process and Contact H1 typography with one shared responsive size scale based on the homepage hero. Main titles wrap rather than shrink independently; secondary headings retain their existing fit behavior.
