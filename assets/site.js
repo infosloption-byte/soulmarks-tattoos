@@ -6,3 +6,6 @@ const archive=$('[data-project]');if(archive){const p=data.projects[archive.data
 
 /* Flash wall: progress thread and menu lock. */
 (()=>{const root=document.documentElement,thread=document.querySelector('.thread'),nav=document.querySelector('.navlinks');let queued=false;const update=()=>{queued=false;const max=root.scrollHeight-innerHeight;if(thread)thread.style.setProperty('--p',max>0?Math.max(0,Math.min(1,scrollY/max)):0)};addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(update)}},{passive:true});addEventListener('resize',update);update();if(nav){const lock=()=>{root.style.overflowY=nav.classList.contains('open')&&matchMedia('(max-width:1200px)').matches?'hidden':''};new MutationObserver(lock).observe(nav,{attributes:true,attributeFilter:['class']});addEventListener('resize',lock)}})();
+
+/* Non-blocking scroll reveal; content is always visible without JavaScript. */
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('reveal-in');observer.unobserve(entry.target)}}),{threshold:.12});document.querySelectorAll('.flash,.contact-block,.step,.reel-copy').forEach(e=>observer.observe(e))}
