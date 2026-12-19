@@ -158,3 +158,30 @@ body{overflow-x:clip}.top .brand img,.site-footer .brand img{clip-path:circle(28
 @media(max-width:1200px){.top .brand img{width:49px;height:49px}.hero-art{max-width:570px}.hero-foot b{font-size:clamp(20px,2.25vw,27px)}}
 @media(max-width:800px){.hero-art{width:min(92%,460px);margin-inline:auto}.hero-foot{grid-template-columns:1fr;padding-bottom:20px}.hero-foot>div,.hero-foot>a{padding:15px 0;border-left:0;border-bottom:0;gap:7px}.hero-foot>a:last-child{border-bottom:1px solid #514141}.hero-foot small{font-size:11px}.hero-foot b{font-size:clamp(23px,4.8vw,28px);overflow-wrap:anywhere}}
 @media(max-width:480px){.top .brand img{width:42px;height:42px}.hero-art{width:94%;max-width:370px}.hero-foot b{font-size:23px}}
+
+/* v0.3.5 — responsive enquiry heading and compact consultation card */
+.booking{grid-template-columns:minmax(0,1fr) minmax(0,540px);gap:clamp(24px,5vw,76px);align-items:center;padding-block:clamp(42px,5vw,80px)}
+.booking>div:first-child{min-width:0}
+.booking h2.booking-title{font-size:clamp(44px,5.1vw,82px);line-height:1.08;letter-spacing:-.025em;white-space:normal;overflow-wrap:normal;max-width:100%;margin:14px 0 0}
+.booking-title>span,.booking-title>em{display:inline-block;white-space:nowrap;font:inherit;letter-spacing:inherit;text-transform:inherit;transform:none;margin:0;vertical-align:baseline}
+.booking-title>em{color:var(--red)}
+.booking>div:first-child>p{margin-top:18px}
+.booking .consult{--card-pad:24px;box-sizing:border-box;width:100%;max-width:540px;min-width:0;justify-self:end;padding:var(--card-pad);gap:12px}
+.booking .consult-head{padding:0 0 13px;margin-bottom:3px;min-width:0}
+.booking .consult-head img{width:20px;height:31px;object-fit:contain}
+.booking .consult-head:before,.booking .consult-head:after{width:16px;height:16px;bottom:-8px}
+.booking .consult-head:before{left:calc(-1 * var(--card-pad) - 8px)}
+.booking .consult-head:after{right:calc(-1 * var(--card-pad) - 8px)}
+.booking .consult label{gap:4px;min-width:0}
+.booking .consult .two{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.booking .consult input,.booking .consult select,.booking .consult textarea{font-size:16px;min-height:44px;padding:6px 0}
+.booking .consult textarea{min-height:84px;resize:vertical;background:repeating-linear-gradient(transparent 0 25px,#b8b0a338 26px)}
+.booking .consult .btn{min-height:44px;padding:10px 12px}
+.booking .consult .hint{font-size:11px;line-height:1.5;max-width:none;margin:0}
+.booking .consult output:empty{display:none}
+.booking .contact-lines{margin-top:22px;max-width:480px}
+.booking .contact-lines>div,.booking .contact-lines>a{padding:9px 0;gap:10px;min-height:44px}
+.booking .contact-lines b{font-size:clamp(15px,1.25vw,18px);overflow-wrap:anywhere}
+@media(max-width:1100px){.booking{grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:28px}.booking h2.booking-title{font-size:clamp(42px,5.5vw,68px)}}
+@media(max-width:800px){.booking{grid-template-columns:minmax(0,1fr);gap:26px;padding-block:40px}.booking h2.booking-title{font-size:clamp(42px,8vw,64px);text-align:center}.booking .consult{justify-self:center;max-width:460px}.booking .contact-lines{margin-inline:auto}.booking .contact-lines b{font-size:16px}}
+@media(max-width:480px){.booking{gap:22px;padding-block:34px}.booking h2.booking-title{font-size:clamp(38px,10.6vw,49px)}.booking .consult{--card-pad:18px;gap:11px}.booking .consult .two{grid-template-columns:1fr;gap:11px}.booking .consult textarea{min-height:80px}.booking .contact-lines{margin-top:18px}.booking .contact-lines b{font-size:15px}}
