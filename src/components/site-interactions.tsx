@@ -7,7 +7,7 @@ export function SiteInteractions() {
     const w = window as SiteWindow;
     // Original scripts rely on full-document navigation. Keep the original
     // native anchors and load the scripts once, after React hydration.
-    if (w.__soulmarksBoot) return;
+    if (w.__soulmarksBoot || !document.querySelector('.menu')) return;
     w.__soulmarksBoot = true;
     function append(src: string, onload?: () => void) {
       const script = document.createElement("script");

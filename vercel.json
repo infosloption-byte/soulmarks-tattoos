@@ -12,5 +12,6 @@
       "destination": "/contact/",
       "permanent": true
     }
-  ]
+  ],
+  "installCommand": "npm install"
 }
