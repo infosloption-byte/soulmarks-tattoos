@@ -252,3 +252,10 @@ body{overflow-x:clip}.top .brand img,.site-footer .brand img{clip-path:circle(28
 .preview-thumb[aria-pressed=true]{border:2px solid var(--red)}.preview-thumb img{width:100%;height:100%;object-fit:contain}.preview-thumb .video-badge{top:4px;left:4px;font-size:8px}
 .project-preview #previewDescription{font-size:13px;line-height:1.5;margin:8px 0;color:var(--muted)}.project-preview .actions{margin-top:12px;gap:8px}.project-preview .actions .btn{flex:1 1 160px;min-height:44px;text-align:center;padding:9px 12px}
 @media(max-width:480px){.project-preview{padding:14px}.preview-stage{height:clamp(150px,36dvh,300px)}.preview-thumb{flex-basis:60px;width:60px;height:50px}}
+
+/* v0.4.1 — compact Process and Contact page headers */
+.process-pagehead{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.7fr);gap:clamp(24px,5vw,76px);align-items:center}
+.process-pagehead .pagehead-primary{min-width:0}.process-pagehead .pagehead-aside{margin:0;max-width:420px;justify-self:end;line-height:1.7}
+.process-pagehead+.journey-intro{padding-top:clamp(24px,3vw,40px)}
+.contact-pagehead+.booking{padding-top:clamp(24px,3vw,40px)}
+@media(max-width:800px){.process-pagehead{grid-template-columns:1fr;gap:12px}.process-pagehead .pagehead-aside{justify-self:center;text-align:center;max-width:560px;margin:0 auto}.process-pagehead+.journey-intro,.contact-pagehead+.booking{padding-top:24px}}

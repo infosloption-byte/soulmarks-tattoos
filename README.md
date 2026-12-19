@@ -21,3 +21,7 @@ Simplified Process and Contact opening headings; retained all six steps, consult
 
 ## v0.4.0
 Shared project preview slider on Home and Our Work, including real Oni Flame photos, mixed media, controls, thumbnails and optional detail navigation. Restored the landscape homepage player; existing reel stays active until replacement MP4 is uploaded intact.
+
+
+## v0.4.1
+Process page uses section 01, moves introductory copy into the right side of the pagehead, and removes the redundant journey header. Contact restores the branded compact pagehead with one main heading, retaining the consultation form and booking anchor.
