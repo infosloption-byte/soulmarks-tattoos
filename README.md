@@ -33,3 +33,7 @@ Unified the homepage, Work, Studio, Process and Contact H1 typography with one s
 
 ## v0.5.0 — Next.js migration preview
 Next.js 16 App Router, React and TypeScript. Statically generated public routes, no custom backend or database. This first parity release preserves the accepted v0.4.2 HTML source as build-time content fixtures, with shared server-rendered React components and the original CSS, media, fonts, and interaction scripts. The prepare script copies the exact existing assets into public/ and generates typed page data. The original native document navigation remains intentional for script compatibility. Run npm install, npm run dev or npm run build; run npm run typecheck and npx playwright install before npm test. The old homepage reel is unchanged because the replacement binary has not been uploaded intact. Preview must pass regression and visual review before production promotion.
+
+
+## v0.5.1 — native React interactions, first pass
+Shared navigation, portfolio filters and image/video preview, and consultation form now use typed React components and state. Existing markup, labels, style rules, links and media remain unchanged. The compatibility runtime still owns project detail media viewers, featured/studio media fallback, heading fitting and scroll effects; those are intentionally deferred to keep changes small. The original v0.4.2 HTML and scripts remain reference fixtures. No backend or database.

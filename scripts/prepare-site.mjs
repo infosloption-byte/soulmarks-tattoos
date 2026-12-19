@@ -47,3 +47,8 @@ for (const route of routes) {
 mkdirSync(join(root, "src", "generated"), { recursive: true });
 writeFileSync(join(root, "src", "generated", "pages.json"), JSON.stringify(pages));
 console.log("Preserved original content and asset paths for " + routes.length + " statically generated routes.");
+
+// Typed media data consumed by native React portfolio components.
+const mediaSource = readFileSync(join(root, "assets", "media.js"), "utf8");
+const mediaJSON = required(mediaSource.match(/window\.SOULMARKS_MEDIA\s*=\s*([\s\S]+);\s*$/), "Invalid media data");
+writeFileSync(join(root, "src", "generated", "media.json"), JSON.stringify(JSON.parse(mediaJSON)));

@@ -16,7 +16,7 @@ for (const route of ["/","/works/"]) {
   test("project preview slider " + route, async ({ page }) => {
     await page.goto(route);
     await expect.poll(() => page.evaluate(() => Boolean((window as Window & { SOULMARKS_MEDIA?: unknown }).SOULMARKS_MEDIA))).toBe(true);
-    await page.waitForFunction(() => Array.from(document.scripts).some(s => s.src.includes("/assets/site.js")));
+    await expect(page.locator("html")).toHaveAttribute("data-soulmarks-ready", "true");
     await page.locator('button.tile[data-slug="oni-flame"]').click();
     await expect(page.locator("#detail")).toBeVisible();
     await expect(page.locator("#previewCount")).toContainText("1 / 3");
@@ -36,4 +36,23 @@ test("consultation prepares an enquiry", async ({ page }) => {
 test("legacy booking redirect", async ({page}) => {
   await page.goto("/book/");
   await expect(page).toHaveURL(/\/contact\/$/);
+});
+
+test("React portfolio filters and repeated previews", async ({ page }) => {
+  await page.goto("/works/");
+  await expect(page.locator("html")).toHaveAttribute("data-soulmarks-ready","true");
+  await page.locator('[data-filter="blackgrey"]').click();
+  await expect(page.locator('.project-card:visible')).toHaveCount(1);
+  await page.locator('button.tile[data-slug="oni-flame"]').click();
+  await expect(page.locator("#previewCount")).toContainText("1 / 3");
+  await page.locator("#previewNext").click();
+  await page.locator("#detail .close").click();
+  await expect(page.locator("#detail")).not.toBeVisible();
+  await page.locator('button.tile[data-slug="oni-flame"]').click();
+  await expect(page.locator("#previewCount")).toContainText("1 / 3");
+});
+test("React consultation prefill", async ({page}) => {
+  await page.goto("/contact/?concept=Oni%20Flame&style=blackgrey#book");
+  await expect(page.locator('textarea[name="idea"]')).toHaveValue("I am interested in a design inspired by Oni Flame. ");
+  await expect(page.locator('#style')).toHaveValue("Black & grey");
 });
