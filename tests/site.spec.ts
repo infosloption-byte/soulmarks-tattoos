@@ -107,3 +107,18 @@ test("legacy HTML path redirects to canonical route",async ({page}) => {
   await page.goto("/works/oni-flame/index.html");
   await expect(page).toHaveURL(/\/works\/oni-flame\/$/);
 });
+
+test("AI text and JSON resources",async ({request})=>{
+  const index=await request.get("/llms.txt"),full=await request.get("/llms-full.txt");
+  expect(index.ok()).toBeTruthy();expect(full.ok()).toBeTruthy();
+  expect(await index.text()).toContain("# Soulmarks Tattoos");
+  expect(await full.text()).toContain("How do I book?");
+  const business=await (await request.get("/business.json")).json();
+  expect(business.location.locality).toBe("New Lynn");
+  expect(business.consultation.confirmsAppointment).toBe(false);
+  const portfolio=await (await request.get("/portfolio.json")).json();
+  expect(portfolio.projects).toHaveLength(5);
+  expect(portfolio.projects.filter((p:{realStudioWork:boolean})=>p.realStudioWork)).toHaveLength(1);
+  const doc=await request.get("/ai/works-oni-flame.md");
+  expect(doc.ok()).toBeTruthy();expect(await doc.text()).toContain("Real studio tattoo project");
+});

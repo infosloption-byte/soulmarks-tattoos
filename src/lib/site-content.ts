@@ -14,7 +14,7 @@ export function pageMetadata(route: string): Metadata {
   const url = canonicalURL(route);
   return {
     title, description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, types: { "text/markdown": siteInfo.origin + "/ai/" + (route ? route.replace(/\//g,"-") + ".md" : "home.md") } },
     robots: isPreview ? { index: false, follow: false } : { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
     openGraph: { type: "website", locale: "en_NZ", siteName: siteInfo.name, url, title, description, images: [image] },
     twitter: { card: "summary_large_image", title, description, images: [{url:image.url,alt:image.alt}] },

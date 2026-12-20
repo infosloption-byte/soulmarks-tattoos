@@ -10,7 +10,7 @@ for (const dir of ["assets", "media"]) {
 for (const file of readdirSync(root)) {
   if (/^(favicon|apple-touch-icon|android-chrome)/.test(file)) cpSync(join(root, file), join(publicDir, file), { force: true });
 }
-for (const file of ["llms.txt", "site.webmanifest"]) {
+for (const file of ["site.webmanifest"]) {
   if (readdirSync(root).includes(file)) cpSync(join(root, file), join(publicDir, file), { force: true });
 }
 // The accepted v0.4.2 source pages are the canonical parity fixtures.

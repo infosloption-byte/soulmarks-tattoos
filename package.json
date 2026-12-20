@@ -1,6 +1,6 @@
 {
   "name": "soulmarks-tattoos",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "private": true,
   "scripts": {
     "prepare": "node scripts/prepare-site.mjs",
