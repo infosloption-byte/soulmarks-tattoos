@@ -14,6 +14,7 @@ const options: HTMLReactParserOptions = {
   replace(node) {
     if (!(node instanceof Element)) return;
     const classes = (node.attribs.class || "").split(/\s+/);
+    if (node.name === "main") node.attribs.tabindex = "-1";
     if (node.name === "section" && node.attribs["data-project"]) {
       const slug = node.attribs["data-project"], project = projects[slug];
       const info = node.children.find(child => child instanceof Element && (child.attribs.class || "").split(/\s+/).includes("project-info"));

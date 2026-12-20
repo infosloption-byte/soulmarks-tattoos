@@ -14,7 +14,7 @@ export function OptimizedPhoto({src, alt, width, height, sizes, loading = "lazy"
 export function mediaLabel(item: MediaItem) { return item.caption || (item.type === "video" ? "Video" : "Image"); }
 export function Media({ item, concept, thumb = false, sizes = mediaSizes.preview }: {item: MediaItem; concept: string | null; thumb?: boolean; sizes?: string;}) {
   if (item.type === "concept") return <div className="art"><svg viewBox="0 0 240 260" aria-hidden="true" style={{overflow:"hidden"}}><use href={"#" + concept} transform={"translate(120 130) scale(" + (item.zoom || 1) + ") translate(-120 -130)"}/></svg></div>;
-  if (item.type === "video" && !thumb) return <video controls playsInline preload="none" src={item.src} poster={item.poster}>{item.captions && <track kind="captions" srcLang="en" label="English" src={item.captions}/>}</video>;
+  if (item.type === "video" && !thumb) return <video aria-label={mediaLabel(item)} controls playsInline preload="none" src={item.src} poster={item.poster}>{item.captions && <track kind="captions" srcLang="en" label="English" src={item.captions}/>}</video>;
   if (item.type === "video" && !item.poster) return <span>▶ VIDEO</span>;
   const src = item.type === "video" ? item.poster : item.src;
   const alt = item.alt || item.caption || "Soulmarks artwork";

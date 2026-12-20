@@ -29,9 +29,11 @@ export function PortfolioProvider({ children, projects }: { children: ReactNode;
 }
 const filters = [["all","All work"],["blackgrey","Black & grey"],["blackwork","Blackwork"],["fine","Fine line"],["geometry","Geometric"]] as const;
 export function PortfolioFilters() {
-  const { category, setCategory } = usePortfolio();
+  const { category, setCategory, projects } = usePortfolio();
+  const count = category === "all" ? Object.keys(projects).length : undefined;
   return <div className="filters" role="group" aria-label="Filter tattoo projects">
     {filters.map(([value,label]) => <button key={value} type="button" data-filter={value} aria-pressed={category === value} onClick={() => setCategory(value)}>{label}</button>)}
+    <span className="a11y-status" role="status" aria-live="polite">{category === "all" ? "Showing all "+count+" projects" : "Showing "+(filters.find(([value])=>value===category)?.[1] || category)+" projects"}</span>
   </div>;
 }
 export function PortfolioCard({ className, category, children }: { className: string; category: string; children: ReactNode }) {
@@ -80,7 +82,7 @@ export function ProjectPreview() {
     const dx = point.clientX - touch.current.x, dy = point.clientY - touch.current.y;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) move(index + (dx < 0 ? 1 : -1));
   };
-  return <dialog ref={dialog} className="dialog project-preview" id="detail" aria-labelledby="detailTitle" onClose={onClose} onCancel={pause} onClick={event => { if (event.target === event.currentTarget) dismiss(); }} onKeyDown={event => {
+  return <dialog ref={dialog} className="dialog project-preview" id="detail" aria-labelledby="detailTitle" aria-describedby="previewDescription" onClose={onClose} onCancel={pause} onClick={event => { if (event.target === event.currentTarget) dismiss(); }} onKeyDown={event => {
     if (event.target instanceof Element && event.target.closest("video")) return;
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); move(index + (event.key === "ArrowRight" ? 1 : -1)); }
   }}>

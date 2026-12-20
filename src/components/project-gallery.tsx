@@ -70,7 +70,7 @@ export function ProjectGallery({ slug, project, kicker, children }: {slug: strin
     if(open && dialog && !dialog.open) { dialog.showModal(); closeButton.current?.focus(); }
   }, [open]);
   function dismiss() { pause(); full.current?.close(); }
-  function onClose() { pause(); setOpen(false); setFullStatus(blank); returnFocus.current?.focus(); }
+  function onClose() { pause(); setOpen(false); setFullStatus(blank); (returnFocus.current || document.getElementById("zoomMedia"))?.focus(); }
   function keys(event: KeyboardEvent) {
     if(event.target instanceof Element && event.target.closest("video,input,textarea,select")) return;
     if(event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); move(index + (event.key === "ArrowRight" ? 1 : -1)); }
@@ -93,14 +93,14 @@ export function ProjectGallery({ slug, project, kicker, children }: {slug: strin
   return <>
     <section className="wrap section project-layout" data-project={slug} onKeyDown={keys}>
       <div>
-        <div className="media-stage"><div id="stageContent" ref={stage} onClick={() => {if(item.type !== "video") openViewer();}} onTouchStart={touchStart} onTouchEnd={touchEnd}>
+        <div className="media-stage"><div id="stageContent" ref={stage} role={item.type !== "video" ? "button" : undefined} tabIndex={item.type !== "video" ? 0 : undefined} aria-label={item.type !== "video" ? "Enlarge "+label(item) : undefined} onKeyDown={event => { if(item.type !== "video" && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); event.stopPropagation(); openViewer(); } }} onClick={() => {if(item.type !== "video") openViewer();}} onTouchStart={touchStart} onTouchEnd={touchEnd}>
           <Media key={index} item={item} concept={project.concept} sizes={mediaSizes.stage}/>
         </div><button id="zoomMedia" className="zoom-media" aria-label={item.type === "video" ? "Open video viewer" : "Enlarge image"} onClick={() => openViewer()}>⤢</button></div>
         <div className="media-tools"><button id="prevMedia" aria-label="Previous media" onClick={() => move(index-1)}>←</button><span className="media-count" id="mediaCount" aria-live="polite">{String(index+1).padStart(2,"0")} / {String(items.length).padStart(2,"0")} — {label(item)}</span><button id="nextMedia" aria-label="Next media" onClick={() => move(index+1)}>→</button></div>
         <div className="media-actions"><button type="button" className="btn ghost" id="shareMedia" onClick={() => share(false)}>Share media ↗</button><Download id="downloadMedia" item={item} setStatus={setStatus}/></div>
         <StatusLine id="mediaStatus" value={status}/>
         <div className="eyebrow gallery-kicker">{kicker}</div>
-        <div className="thumbs" id="thumbs">{items.map((entry,i)=><button key={i} type="button" className="thumb media-thumb" data-type={entry.type} aria-label={"View "+label(entry)} aria-pressed={index===i} onClick={()=>openViewer(i)}><Media item={entry} concept={project.concept} thumb sizes={mediaSizes.detailThumb}/>{entry.type==="video" && <span className="video-badge">▶ VIDEO</span>}<span className="thumb-caption">{label(entry)}</span></button>)}</div>
+        <div className="thumbs" id="thumbs" role="group" aria-label="Project media thumbnails">{items.map((entry,i)=><button key={i} type="button" className="thumb media-thumb" data-type={entry.type} aria-label={"View "+label(entry)} aria-pressed={index===i} onClick={()=>openViewer(i)}><Media item={entry} concept={project.concept} thumb sizes={mediaSizes.detailThumb}/>{entry.type==="video" && <span className="video-badge">▶ VIDEO</span>}<span className="thumb-caption">{label(entry)}</span></button>)}</div>
       </div>
       {children}
     </section>

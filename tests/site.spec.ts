@@ -122,3 +122,33 @@ test("AI text and JSON resources",async ({request})=>{
   const doc=await request.get("/ai/works-oni-flame.md");
   expect(doc.ok()).toBeTruthy();expect(await doc.text()).toContain("Real studio tattoo project");
 });
+
+test("skip link moves keyboard focus to main",async ({page})=>{
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.locator("a.skip")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main#home")).toBeFocused();
+});
+test("keyboard image viewer and focus restoration",async ({page})=>{
+  await page.goto("/works/oni-flame/");
+  const stage=page.locator("#stageContent");
+  await stage.focus();await page.keyboard.press("Enter");
+  await expect(page.locator("#mediaFull")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#fullCount")).toHaveText("2 / 3");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#mediaFull")).not.toBeVisible();
+  await expect(stage).toBeFocused();
+});
+test("reduced motion avoids branded loading overlay",async ({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/");
+  await expect(page.locator(".preloader")).not.toBeVisible();
+});
+test("one compatibility bundle loaded",async ({page})=>{
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-soulmarks-ready","true");
+  expect(await page.locator('script[src*="site-bundle.js"]').count()).toBe(1);
+  expect(await page.locator('script[src*="/assets/media.js"]').count()).toBe(0);
+});

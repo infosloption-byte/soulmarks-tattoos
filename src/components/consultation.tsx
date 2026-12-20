@@ -30,15 +30,15 @@ export function Consultation() {
     try { await navigator.clipboard.writeText(message); setStatus("Message copied. Open Instagram to send it."); }
     catch { messageBox.current?.focus(); messageBox.current?.select(); setStatus("Select and copy the message manually."); }
   }
-  return <form ref={form} className="form consult" id="enquiry" onSubmit={submit}>
+  return <form ref={form} className="form consult" id="enquiry" aria-label="Tattoo consultation" aria-describedby="enquiryHint" onSubmit={submit}>
     <div className="consult-head"><span>Consultation card</span><img src="/assets/monogram.svg" alt="" width={26} height={40}/></div>
-    <label>Your name<input name="name" required placeholder="Name" maxLength={80}/></label>
+    <label>Your name<input name="name" autoComplete="name" required placeholder="Name" maxLength={80}/></label>
     <div className="two"><label>Style<select name="style" id="style"><option>Not sure yet</option><option>Black &amp; grey</option><option>Blackwork</option><option>Fine line</option><option>Geometric</option><option>Other / custom</option></select></label><label>Placement<input name="placement" placeholder="e.g. forearm" maxLength={120}/></label></div>
     <label>Approximate size<input name="size" placeholder="e.g. 8 cm" maxLength={80}/></label>
     <label>Your idea<textarea name="idea" required placeholder="Tell us about the tattoo you have in mind…" maxLength={1000}/></label>
     <button className="btn" type="submit">Prepare tattoo enquiry ↗</button>
-    <p className="hint">This prepares a message for WhatsApp or Instagram. No data is submitted to a server and no appointment is confirmed.</p>
-    <output id="status" aria-live="polite">{status}</output>
+    <p className="hint" id="enquiryHint">This prepares a message for WhatsApp or Instagram. No data is submitted to a server and no appointment is confirmed.</p>
+    <output id="status" role="status" aria-live="polite">{status}</output>
     <div id="messageArea" hidden={submission === 0}><label>Copy this message<textarea id="message" readOnly ref={messageBox} value={message}/></label><div className="actions">
       <a className="btn" id="sendWhatsApp" href={message ? "https://wa.me/64220198928?text=" + encodeURIComponent(message) : "https://wa.me/64220198928"} target="_blank" rel="noopener">Send on WhatsApp ↗</a>
       <button type="button" className="btn ghost" id="copy" onClick={copy}>Copy message</button>

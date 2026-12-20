@@ -272,3 +272,11 @@ main .brand-main-title em,main .hero h1.hero-title.brand-main-title .hero-accent
 main .hero h1.hero-title.brand-main-title .hero-line{white-space:normal}
 /* Let long internal titles wrap at the shared size, never independently shrink. */
 main .brand-main-title{min-width:0}
+
+/* v0.5.5 — keyboard and reduced-motion affordances. */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid #fff;outline-offset:4px;box-shadow:0 0 0 2px #171414}
+.skip:focus-visible{outline:3px solid #fff;outline-offset:3px;z-index:1100}
+main#home:focus{outline:none}
+#stageContent[role=button]:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.a11y-status{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.preloader{display:none!important}}

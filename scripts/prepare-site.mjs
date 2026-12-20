@@ -52,3 +52,7 @@ console.log("Preserved original content and asset paths for " + routes.length + 
 const mediaSource = readFileSync(join(root, "assets", "media.js"), "utf8");
 const mediaJSON = required(mediaSource.match(/window\.SOULMARKS_MEDIA\s*=\s*([\s\S]+);\s*$/), "Invalid media data");
 writeFileSync(join(root, "src", "generated", "media.json"), JSON.stringify(JSON.parse(mediaJSON)));
+
+// One deferred compatibility request, not a serial media-manifest/runtime waterfall.
+const runtimeSource = readFileSync(join(root,"assets","site-runtime.js"),"utf8");
+writeFileSync(join(publicDir,"assets","site-bundle.js"),mediaSource+"\n;\n"+runtimeSource);
