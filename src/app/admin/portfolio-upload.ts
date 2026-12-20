@@ -2,11 +2,10 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { requireVerifiedOwner } from "@/lib/admin/access";
 import { getAdminConfig } from "@/lib/admin/config";
 import {
-   isSlug, mediaBucket, mediaPath, portfolioTag, uploadTypes,
+   isSlug, mediaBucket, mediaPath, uploadTypes,
   type PortfolioItem, type PortfolioRecord,
 } from "@/lib/portfolio/model";
 
@@ -38,7 +37,7 @@ export async function startUpload(slug: string, mime: string, size: number) {
   return { endpoint: endpoint.href, token: data.token, path, file };
 }
 
-export async function finishUpload(slug: string, file: string, mime: string, alt: string, width?: number, height?: number) {
+export async function finishUpload(slug: string, file: string, mime: string, alt: string, expectedRevision: number, width?: number, height?: number) {
   const { client } = await requireVerifiedOwner();
   const path = mediaPath(slug, file);
   const format = Object.hasOwn(uploadTypes, mime) ? uploadTypes[mime as keyof typeof uploadTypes] : null;
@@ -50,8 +49,14 @@ export async function finishUpload(slug: string, file: string, mime: string, alt
     return { error: "The upload is incomplete or does not match the expected file type." };
   }
   const { record } = await getRecord(client, slug);
-  if (!record || (record.draft.media?.length ?? 0) >= 24) return { error: "This project is unavailable or already has 24 media items." };
-  if ((record.draft.media ?? []).some(item => item.path === path)) return { success: "Media already added." };
+  if (!record) return { error: "This project is unavailable." };
+  const media = record.draft.media ?? [];
+  const existing = media.find(item => item.path === path);
+  if (!Number.isInteger(expectedRevision) || record.revision !== expectedRevision + Number(Boolean(existing))) {
+    return { error: "This draft changed in another session. Reopen it before continuing.", conflict: true };
+  }
+  if (existing) return { item: existing, revision: record.revision };
+  if (media.length >= 24) return { error: "This project already has 24 media items." };
 
   const validDimension = (value?: number) => Number.isInteger(value) && value! > 0 && value! <= 16000 ? value : undefined;
   const item: PortfolioItem = {
@@ -59,11 +64,11 @@ export async function finishUpload(slug: string, file: string, mime: string, alt
     width: validDimension(width), height: validDimension(height), download: true,
   };
   const { data, error } = await client.from("soulmarks_portfolio").update({
-    draft: { ...record.draft, media: [...(record.draft.media ?? []), item] },
+    draft: { ...record.draft, media: [...media, item] },
     revision: record.revision + 1,
   }).eq("slug", slug).eq("revision", record.revision).select("slug").maybeSingle();
-  if (error || !data) return { error: "The draft changed while uploading. Retry attaching the uploaded file." };
+  if (error || !data) return { error: "The file reached storage but could not be attached. Retry this file." };
 
   revalidatePath("/admin/portfolio");
-  return { success: "Media added to the draft." };
+  return { item, revision: record.revision + 1 };
 }
