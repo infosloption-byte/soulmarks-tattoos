@@ -382,3 +382,15 @@ main:has(>.project-layout)>.mini-cta{margin-top:0;padding-top:clamp(36px,5vw,65p
 .release-error p{max-width:520px;color:var(--muted);line-height:1.7;margin:0}
 .release-error .actions{justify-content:center;margin-top:12px}
 .release-error .error-logo{width:76px;height:76px;object-fit:contain}
+
+.mini-cta-heading > .eyebrow,
+.journey-label {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 767px) {
+  .mini-cta-heading > .eyebrow,
+  .journey-label {
+    justify-content: center;
+  }
+}

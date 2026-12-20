@@ -43,10 +43,10 @@ function ProjectFrame({ project, portfolio, card, children }: {
   return <>
     <div className="wrap project-back"><a className="btn ghost" href="/works/">← Back to all work</a></div>
     <ProjectGallery slug={project.slug} project={{ concept: project.concept, items: project.media }}
-      kicker={project.original && project.slug === "oni-flame" ? "Project photographs / Select to view" : "Photos & videos / Select to view"}
+      kicker={project.original && project.slug === "oni-flame" ? "02 / Project photographs / Select to view" : "02 / Photos & videos / Select to view"}
     >{children}</ProjectGallery>
     {related.length > 0 && <section className="wrap section related-projects" aria-labelledby="related-title">
-      <div className="secthead"><div><div className="eyebrow">The ink archive</div><h2 className="inline-title" id="related-title">Related <em>projects.</em></h2></div><a className="btn ghost" href="/works/">View all work ↗</a></div>
+      <div className="secthead"><div><div className="eyebrow">03 / The ink archive</div><h2 className="inline-title" id="related-title">Related <em>projects.</em></h2></div><a className="btn ghost" href="/works/">View all work ↗</a></div>
       <div className="wall" aria-label="Related projects">{related.map(card)}</div>
     </section>}
     <ProjectPreview/>
@@ -64,7 +64,7 @@ function UpdatedDetail({ project, portfolio, card }: {
   return (
     <main id="home" tabIndex={-1}>
       <section className="wrap pagehead compact-head">
-        <div className="eyebrow">The ink archive / {category}</div>
+        <div className="eyebrow">01 / The ink archive / {category}</div>
         <h1>{project.title}.</h1>
         <p>{classification} · Soulmarks Tattoos · New Lynn, New Zealand</p>
       </section>
@@ -78,7 +78,10 @@ function UpdatedDetail({ project, portfolio, card }: {
         </div>
       </ProjectFrame>
       <section className="wrap section mini-cta">
-        <h2 className="inline-title">Make it <em>yours.</em></h2>
+        <div className="mini-cta-heading">
+          <div className="eyebrow">{portfolio.length > 1 ? "04" : "03"} / Tattoo enquiries</div>
+          <h2 className="inline-title">Make it <em>yours.</em></h2>
+        </div>
         <div className="actions"><a className="btn" href="/contact/#book">Start a tattoo ↗</a><a className="btn ghost" href={siteInfo.whatsapp} target="_blank" rel="noopener">WhatsApp ↗</a></div>
       </section>
     </main>
@@ -114,6 +117,20 @@ export async function SitePage({ route }: { route: string }) {
       const classes = (node.attribs.class || "").split(/\s+/);
       if (node.name === "main") node.attribs.tabindex = "-1";
       if (node.name === "button" && classes.includes("tile") && node.attribs["data-slug"]) delete node.attribs["aria-label"];
+      if (isProject && classes.includes("eyebrow") && node.parent instanceof Element &&
+        node.parent.attribs.class?.split(/\s+/).includes("pagehead")) {
+        return <div className="eyebrow">01 / {domToReact(node.children as DOMNode[], options)}</div>;
+      }
+      if (isProject && node.name === "section" && classes.includes("mini-cta")) {
+        const heading = node.children.find(child => child instanceof Element && child.name === "h2");
+        if (heading) return <section className={node.attribs.class}>
+          <div className="mini-cta-heading">
+            <div className="eyebrow">{portfolio.length > 1 ? "04" : "03"} / Tattoo enquiries</div>
+            {domToReact([heading] as DOMNode[], options)}
+          </div>
+          {domToReact(node.children.filter(child => child !== heading) as DOMNode[], options)}
+        </section>;
+      }
       if (node.name === "section" && node.attribs["data-project"] && project) {
         const info = node.children.find(child => child instanceof Element && (child.attribs.class || "").split(/\s+/).includes("project-info"));
         if (info) return <ProjectFrame project={project} portfolio={portfolio} card={renderCard}>

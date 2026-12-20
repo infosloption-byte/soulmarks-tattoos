@@ -1,5 +1,9 @@
-.section {
-  padding-bottom: clamp(24px, 4vw, 62px);
+.section:global(.section) {
+  padding-bottom: clamp(24px, 3vw, 40px);
+}
+
+.section + :global(#work) {
+  padding-top: clamp(28px, 3.6vw, 52px);
 }
 
 .grid {
