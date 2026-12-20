@@ -1,6 +1,5 @@
 import PortfolioEditor from "./portfolio-editor";
 import { requireVerifiedOwner } from "@/lib/admin/access";
-import { portfolioOrder, projectInfo } from "@/lib/seo";
 import { signOut } from "./actions";
 import styles from "./admin.module.css";
 import DashboardShell from "./dashboard-shell";
@@ -29,8 +28,7 @@ export default async function AdminWorkspace({section = "overview"}: {section?: 
       {sources.map(s=><div key={s.name} style={{display:"flex",alignItems:"center",gap:9,marginTop:10,fontSize:13}}><span style={{width:9,height:9,borderRadius:3,background:s.color}}/><span>{s.name}</span><strong style={{marginLeft:"auto"}}>{s.value}%</strong></div>)}</div></section>
 </>}
 {section==="overview" && <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,260px),1fr))",gap:14,marginTop:20}}>{[{title:"Engagement",rows:[["Sessions","3,410"],["Pages per session","2.47"],["Average session","2m 18s"]]},{title:"Top pages",rows:[["Home","3,120"],["Our Work","2,450"],["Contact","860"]]},{title:"Devices",rows:[["Mobile","68%"],["Desktop","27%"],["Tablet","5%"]]}].map(group=><div key={group.title} style={panel}><h2>{group.title}</h2><small>Demo data</small>{group.rows.map(([label,value])=><div key={label} style={{display:"flex",justifyContent:"space-between",gap:12,padding:"12px 0",borderBottom:"1px solid #393333"}}><span>{label}</span><strong>{value}</strong></div>)}</div>)}</section>}
-{section==="portfolio" && <><PortfolioEditor/>      <section id="portfolio" style={{...panel,marginTop:20}}><div className={styles.dashboardHeading}><div><h2>Published portfolio</h2><small style={{color:"#a5a5ad"}}>Existing website projects</small></div><a href="/works/">View public gallery ↗</a></div><ul className={styles.projectList}>{portfolioOrder.map(slug=>{const project=projectInfo[slug];return <li key={slug} style={{borderColor:"#303136"}}><span><strong>{project.name}</strong><span className={styles.projectType}>{project.real?"Studio work":"Design concept"}</span></span><span style={{color:"#91c4af",fontSize:12}}>● Published</span><a href={"/works/"+slug+"/"}>View project ↗</a></li>})}</ul></section>
-</>}
+{section==="portfolio" && <PortfolioEditor/>}
 {section==="inquiries" && <>      <section id="inquiries" style={{...panel,marginTop:14}}><div className={styles.dashboardHeading}><div><h2>User Inquiries</h2><small>Sample consultation requests · demo only</small></div></div><div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",fontSize:13,textAlign:"left"}}><thead><tr>{["Customer","Subject","Status"].map(h=><th key={h} style={{padding:10,borderBottom:"1px solid #493e3b"}}>{h}</th>)}</tr></thead><tbody>{[["Sample customer A","Custom tattoo consultation","New"],["Sample customer B","Appointment availability","Pending"],["Sample customer C","Design inquiry","Replied"]].map(row=><tr key={row[0]}>{row.map(cell=><td key={cell} style={{padding:10,borderBottom:"1px solid #393333"}}>{cell}</td>)}</tr>)}</tbody></table></div></section>
 </>}
 {["media","settings","security"].includes(section) && <section style={panel}><p>Management features planned for a later phase.</p></section>}
