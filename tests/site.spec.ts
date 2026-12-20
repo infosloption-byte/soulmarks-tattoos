@@ -48,11 +48,18 @@ test("homepage landscape reel defers loading and plays", async ({ page }) => {
   await page.goto("/works/");
   await expect(page.locator("#studioReel source")).toHaveAttribute("src", "/media/studio-reel.mp4");
 });
-test("consultation prepares an enquiry", async ({ page }) => {
+test("consultation submits an enquiry and offers a follow-up message", async ({ page }) => {
+  await page.route("**/api/inquiries/", async route => {
+    expect(route.request().postDataJSON()).toMatchObject({
+      name: "Test Visitor", idea: "Small linework design", source_path: "/contact/",
+    });
+    await route.fulfill({ status: 201, json: { ok: true } });
+  });
   await page.goto("/contact/#book");
   await page.locator('input[name="name"]').fill("Test Visitor");
   await page.locator('textarea[name="idea"]').fill("Small linework design");
   await page.locator("#enquiry button[type=submit]").click();
+  await expect(page.locator("#status")).toContainText("submitted to the studio");
   await expect(page.locator("#sendWhatsApp")).toHaveAttribute("href", /wa\.me.*Test%20Visitor/);
 });
 test("legacy booking redirect", async ({page}) => {

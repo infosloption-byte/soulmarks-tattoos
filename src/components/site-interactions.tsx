@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { recordPageView } from "./traffic";
 
 type SiteWindow = Window & { __soulmarksBoot?: boolean };
 export function SiteInteractions() {
@@ -9,6 +10,7 @@ export function SiteInteractions() {
     // native anchors and load the scripts once, after React hydration.
     if (w.__soulmarksBoot || !document.querySelector('.menu')) return;
     w.__soulmarksBoot = true;
+    recordPageView();
     function append(src: string, onload?: () => void) {
       const script = document.createElement("script");
       script.src = src;

@@ -32,7 +32,7 @@ const primaryPages: Record<string,{title:string;description:string;label:string;
   "works": { title: "Tattoo Portfolio & Design Concepts | Soulmarks Tattoos", description: "Explore real Soulmarks tattoo work and clearly labelled blackwork, fine line and geometric tattoo design concepts in New Lynn, Auckland.", label:"Our work", image:oniImage },
   "studio": { title: "Our Tattoo Studio in New Lynn, Auckland | Soulmarks", description: "Discover the philosophy and studio space behind Soulmarks Tattoos in New Lynn, Auckland, New Zealand. Discuss your tattoo idea with the studio.", label:"The studio", image:studioImage },
   "process": { title: "Tattoo Consultation, Process & Aftercare | Soulmarks", description: "Learn about the tattoo process, from sharing your idea and discussing the design to preparation and aftercare. Contact Soulmarks Tattoos in New Lynn.", label:"The process", image:brandImage },
-  "contact": { title: "Tattoo Enquiries in New Lynn, Auckland | Soulmarks", description: "Contact Soulmarks Tattoos in New Lynn, Auckland. Prepare a tattoo enquiry and send it through WhatsApp or Instagram to discuss pricing and availability.", label:"Contact", image:studioImage },
+  "contact": { title: "Tattoo Enquiries in New Lynn, Auckland | Soulmarks", description: "Contact Soulmarks Tattoos in New Lynn, Auckland. Submit a tattoo enquiry or contact the studio directly to discuss pricing and availability.", label:"Contact", image:studioImage },
 };
 export function seoFor(route:string, fallback:{title:string;description:string}) {
   const page = primaryPages[route];

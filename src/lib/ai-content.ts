@@ -2,17 +2,19 @@ import { canonicalURL, seoFor, siteInfo, studioImage, isPreview } from "@/lib/se
 import { requirePage, siteRoutes } from "@/lib/site-content";
 import { categories, type PublicProject } from "@/lib/portfolio/model";
 
+import { tattooTypes } from "@/lib/portfolio/tattoo-types";
+
 const absolute = (path: string) => new URL(path, siteInfo.origin).href;
 const unconfirmed = ["Exact street address", "Opening hours", "Prices and deposits", "Appointment availability", "Age and identification policy", "Artist identities and biographies", "Reviews and ratings"];
 export const enquiry = {
   page: canonicalURL("contact") + "#book",
   channels: [{ name: "WhatsApp", url: siteInfo.whatsapp, number: siteInfo.whatsappNumber }, { name: "Instagram", url: siteInfo.instagram }],
-  formFields: ["Your name", "Style", "Placement", "Approximate size", "Your idea"],
+  formFields: ["Your name", "Email or phone (optional)", "Style", "Placement", "Approximate size", "Your idea"],
   requiredFields: ["Your name", "Your idea"],
-  styleChoices: ["Not sure yet", "Black & grey", "Blackwork", "Fine line", "Geometric", "Other / custom"],
-  submitsToServer: false,
+  styleChoices: ["Not sure yet", ...tattooTypes.map(([, label]) => label), "Other / custom"],
+  submitsToServer: true,
   confirmsAppointment: false,
-  description: "Prepare a message on the website, then send it to the studio via WhatsApp or Instagram. Contact the studio directly for pricing, availability and appointment details.",
+  description: "Submit the consultation card to the studio inbox or contact the studio via WhatsApp or Instagram. Contact the studio directly for pricing, availability and appointment details.",
 };
 export const businessProfile = {
   name: siteInfo.name,
@@ -89,7 +91,7 @@ function contactText() {
     "- Form fields: "+enquiry.formFields.join(", ")+".",
     "- Required fields: "+enquiry.requiredFields.join(", ")+".",
     "- Style choices: "+enquiry.styleChoices.join(", ")+".",
-    "No form data is submitted to a server. No appointment is confirmed by the form.",
+    "The studio receives the submitted details for follow-up. The form does not confirm an appointment.",
     "## Information to confirm directly with the studio", unconfirmed.map(value=>"- "+value).join("\n"),
   ].join("\n\n");
 }
