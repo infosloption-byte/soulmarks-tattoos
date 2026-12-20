@@ -102,7 +102,7 @@ export function ProjectGallery({ slug, project, kicker, children }: {slug: strin
         <div className="media-actions"><button type="button" className="btn ghost" id="shareMedia" onClick={() => share(false)}>Share media ↗</button><Download id="downloadMedia" item={item} setStatus={setStatus}/></div>
         <StatusLine id="mediaStatus" value={status}/>
         <div className="eyebrow gallery-kicker">{kicker}</div>
-        <div className="thumbs" id="thumbs" role="group" aria-label="Project media thumbnails">{items.map((entry,i)=><button key={i} type="button" className="thumb media-thumb" data-type={entry.type} aria-label={"View "+label(entry)} aria-pressed={index===i} onClick={()=>openViewer(i)}><Media item={entry} concept={project.concept} thumb sizes={mediaSizes.detailThumb}/>{entry.type==="video" && <span className="video-badge">▶ VIDEO</span>}<span className="thumb-caption">{label(entry)}</span></button>)}</div>
+        <div className="thumbs" id="thumbs" role="group" aria-label="Project media thumbnails">{items.map((entry,i)=><button key={i} type="button" className="thumb media-thumb" data-type={entry.type} aria-label={entry.type==="video"?undefined:"View "+label(entry)} aria-pressed={index===i} onClick={()=>openViewer(i)}><Media item={entry} concept={project.concept} thumb sizes={mediaSizes.detailThumb}/>{entry.type==="video" && <span className="video-badge">▶ VIDEO</span>}<span className="thumb-caption">{label(entry)}</span></button>)}</div>
       </div>
       {children}
     </section>

@@ -33,6 +33,7 @@ const config: NextConfig = {
   async redirects() {
     return [
       { source: "/index.html", destination: "/", permanent: true },
+      { source: "/book", destination: "/contact/", permanent: true },
       ...["works","studio","process","contact"].map(route => ({source: "/" + route + "/index.html", destination: "/" + route + "/", permanent:true})),
       { source: "/works/:slug/index.html", destination: "/works/:slug/", permanent: true },
     ];

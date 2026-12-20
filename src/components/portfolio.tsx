@@ -97,7 +97,7 @@ export function ProjectPreview() {
       <button type="button" className="preview-arrow" id="previewNext" aria-label="Next media" disabled={items.length === 1} onClick={() => move(index + 1)}>→</button>
     </div>
     <div id="previewThumbs" className="preview-thumbs" role="group" aria-label="Project media">
-      {project && items.map((entry,i) => <button key={i} type="button" className="preview-thumb" aria-label={"Show " + label(entry)} aria-pressed={index === i} onClick={() => move(i)}><Media item={entry} concept={project.concept} thumb sizes={mediaSizes.previewThumb}/>{entry.type === "video" && <span className="video-badge">▶ VIDEO</span>}</button>)}
+      {project && items.map((entry,i) => <button key={i} type="button" className="preview-thumb" aria-label={entry.type === "video" ? label(entry) + " — video" : "Show " + label(entry)} aria-pressed={index === i} onClick={() => move(i)}><Media item={entry} concept={project.concept} thumb sizes={mediaSizes.previewThumb}/>{entry.type === "video" && <span className="video-badge">▶ VIDEO</span>}</button>)}
     </div>
     <p id="previewDescription">{selected ? (project?.concept ? "Illustrative concept only. Discuss a custom design with the studio." : "Soulmarks studio work. Explore the project photographs and any available videos.") : ""}</p>
     <div className="actions">

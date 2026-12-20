@@ -4,8 +4,10 @@ const finish=()=>document.documentElement.classList.remove('loading');if(documen
 if($('#year'))$('#year').textContent=new Date().getFullYear();
 $$('dialog:not(.project-preview):not(.media-full)').forEach(d=>{const close=d.querySelector('.close');if(close)close.onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()})});
 const data=window.SOULMARKS_MEDIA;function makeMedia(item,concept,thumb=false){if(item.type==='concept'){const d=document.createElement('div');d.className='art';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 240 260');svg.setAttribute('aria-hidden','true');const use=document.createElementNS(svg.namespaceURI,'use');use.setAttribute('href','#'+concept);use.setAttribute('transform','translate(120 130) scale('+(item.zoom||1)+') translate(-120 -130)');svg.style.overflow='hidden';svg.append(use);d.append(svg);return d}if(item.type==='video'&&!thumb){const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=item.src;if(item.poster)v.poster=item.poster;if(item.captions){const t=document.createElement('track');t.kind='captions';t.srclang='en';t.label='English';t.src=item.captions;v.append(t)}return v}if(item.type==='video'&&!item.poster){const d=document.createElement('span');d.textContent='▶ VIDEO';return d}const i=document.createElement('img');i.src=item.type==='video'?item.poster:item.src;i.alt=item.alt||item.caption||'Soulmarks artwork';i.loading=thumb?'lazy':'eager';i.decoding='async';if(item.width)i.width=item.width;if(item.height)i.height=item.height;return i}
-/* Render featured video in its native portrait aspect ratio, with a static HTML fallback. */
-const reels=$('#featuredVideos'),videos=data.featured.filter(i=>i.type==='video');
+/* Match the featured video to the current page, retaining its static markup. */
+const reels=$('#featuredVideos');
+const featured=reels?.dataset.reel==='homepage' ? data.homepageFeatured : data.featured;
+const videos=featured.filter(i=>i.type==='video');
 if(reels&&videos.length){
  const existing=reels.querySelector('video source');
  if(videos.length!==1||existing?.getAttribute('src')!==videos[0].src){

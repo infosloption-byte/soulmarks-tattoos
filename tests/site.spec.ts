@@ -26,6 +26,28 @@ for (const route of ["/","/works/"]) {
     await expect(page).toHaveURL(/\/works\/oni-flame\/$/);
   });
 }
+test("homepage landscape reel defers loading and plays", async ({ page }) => {
+  const videoRequests: string[] = [];
+  page.on("request", request => {
+    if (new URL(request.url()).pathname === "/media/homepage-video-v2.mp4") videoRequests.push(request.url());
+  });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-soulmarks-ready", "true");
+  const video = page.locator("#studioReel");
+  await expect(video).toHaveAttribute("preload", "none");
+  await expect(video.locator("source")).toHaveAttribute("src", "/media/homepage-video-v2.mp4");
+  await expect(video.locator("track[kind=captions]")).toHaveAttribute("src","/media/homepage-video-v2.en.vtt");
+  expect(videoRequests).toHaveLength(0);
+  await video.evaluate(async (element: HTMLVideoElement) => {
+    element.muted = true;
+    await element.play();
+  });
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0);
+  expect(await video.evaluate((element: HTMLVideoElement) => [element.videoWidth, element.videoHeight])).toEqual([1080, 608]);
+  expect(videoRequests.length).toBeGreaterThan(0);
+  await page.goto("/works/");
+  await expect(page.locator("#studioReel source")).toHaveAttribute("src", "/media/studio-reel.mp4");
+});
 test("consultation prepares an enquiry", async ({ page }) => {
   await page.goto("/contact/#book");
   await page.locator('input[name="name"]').fill("Test Visitor");
@@ -183,7 +205,10 @@ test("phone footer and contact alignment and vector consultation logo",async ({p
   await expect(page.locator(".contact-grid .contact-block").first()).toHaveCSS("text-align","center");
   await expect(page.locator(".contact-grid .contact-block:nth-child(2) p")).toHaveCSS("font-weight","700");
   await expect(page.locator(".consult-monogram")).toBeVisible();
-  const bottom=await page.locator(".footer-bottom").boundingBox(),top=await page.locator(".footer-bottom a").boundingBox();
+  const footer=page.locator(".footer-bottom");
+  await expect(footer.locator("small")).toHaveText(/© \d{4} Soulmarks Tattoos Developed By Sriya/);
+  await expect(footer.getByRole("link",{name:"Sriya",exact:true})).toHaveAttribute("href","https://ycusriya.online/");
+  const bottom=await footer.boundingBox(),top=await footer.getByRole("link",{name:/Back to top/}).boundingBox();
   expect(bottom!.x+bottom!.width-(top!.x+top!.width)).toBeLessThan(35);
 });
 

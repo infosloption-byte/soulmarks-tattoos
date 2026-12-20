@@ -17,6 +17,7 @@ const options: HTMLReactParserOptions = {
     if (!(node instanceof Element)) return;
     const classes = (node.attribs.class || "").split(/\s+/);
     if (node.name === "main") node.attribs.tabindex = "-1";
+    if (node.name === "button" && classes.includes("tile") && node.attribs["data-slug"]) delete node.attribs["aria-label"];
     if (node.name === "section" && node.attribs["data-project"]) {
       const slug = node.attribs["data-project"], project = projects[slug];
       const info = node.children.find(child => child instanceof Element && (child.attribs.class || "").split(/\s+/).includes("project-info"));
@@ -53,6 +54,13 @@ function RelatedProjects({slug}: {slug:string}) {
 }
 export function SitePage({ route }: { route: string }) {
   const page = requirePage(route);
-  const content = <><StructuredData route={route}/>{parse(page.before)}<Navigation route={route}/>{parse(page.main, options)}<SiteFooter markup={page.footer}/>{parse(page.after, options)}</>;
-  return route === "" || route === "works" || route.startsWith("works/") ? <PortfolioProvider projects={projects}>{content}</PortfolioProvider> : content;
+  const isProject = route.startsWith("works/");
+  const after = parse(page.after, {
+    replace(node, index) {
+      if (isProject && node instanceof Element && node.name === "dialog" && node.attribs.id === "detail") return <></>;
+      return options.replace?.(node, index);
+    },
+  });
+  const content = <><StructuredData route={route}/>{parse(page.before)}<Navigation route={route}/>{parse(page.main, options)}<SiteFooter markup={page.footer}/>{after}</>;
+  return route === "" || route === "works" || isProject ? <PortfolioProvider projects={projects}>{content}</PortfolioProvider> : content;
 }

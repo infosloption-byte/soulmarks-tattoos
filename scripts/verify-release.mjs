@@ -19,6 +19,7 @@ for(const path of routes)await check("page, canonical, SEO and security "+path,a
   assert.ok(s.includes('rel="canonical" href="'+canonical+path+'"'));
   assert.ok(s.includes('property="og:title"')&&s.includes('type="text/markdown"'));
   assert.ok(s.includes(preview?'content="noindex, nofollow"':'content="index, follow"'));
+  assert.match(s, /class="wrap footer-bottom"><small>[^<]*<span id="year">\d+<\/span> Soulmarks Tattoos[\s\S]*?href="https:\/\/ycusriya.online\/"[^>]*>Sriya<\/a><\/small>/);
   const main=s.match(/<main\b[\s\S]*?<\/main>/)?.[0];assert.ok(main);assert.equal((main.match(/<h1\b/g)||[]).length,1);
   const raw=s.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];const graph=JSON.parse(raw)["@graph"];assert.ok(graph.some(n=>n["@type"]==="TattooParlor"));
 });
@@ -28,7 +29,8 @@ for(const name of ["llms.txt","llms-full.txt"])await check(name,async()=>{assert
 await check("business profile",async()=>{const b=await(await get("/business.json")).json();assert.equal(b.location.locality,"New Lynn");assert.equal(b.consultation.confirmsAppointment,false)});
 await check("portfolio records",async()=>{const p=await(await get("/portfolio.json")).json();assert.equal(p.projects.length,5);assert.equal(p.projects.filter(p=>p.realStudioWork).length,1)});
 for(const doc of docs)await check("Markdown "+doc,async()=>{const r=await get("/ai/"+doc+".md");assert.ok((await r.text()).startsWith("# "));assert.ok(r.headers.get("content-type")?.includes("text/markdown"))});
-for(const path of ["/assets/site.css?v=0600","/assets/site-bundle.js?v=0601","/media/studio.webp","/media/oni-flame-1.webp"])await check("asset and caching "+path,async()=>{const r=await get(path);assert.ok(r.headers.get("cache-control")?.includes("max-age=3600"));await r.body?.cancel()});
+for(const path of ["/assets/site.css?v=0610","/assets/site-bundle.js?v=0610","/media/studio.webp","/media/oni-flame-1.webp"])await check("asset and caching "+path,async()=>{const r=await get(path);assert.ok(r.headers.get("cache-control")?.includes("max-age=3600"));await r.body?.cancel()});
+await check("homepage video byte ranges",async()=>{const r=await get("/media/homepage-video-v2.mp4",206,{headers:{Range:"bytes=0-4095"}});assert.match(r.headers.get("content-type")||"",/^video\/mp4/);assert.match(r.headers.get("content-range")||"",/^bytes 0-4095\/\d+$/);assert.equal((await r.arrayBuffer()).byteLength,4096)});
 await check("optimized photograph",async()=>{const r=await get("/_next/image/?url=%2Fmedia%2Foni-flame-1.webp&w=384&q=85");assert.ok(r.headers.get("content-type")?.startsWith("image/"));await r.body?.cancel()});
 for(const path of ["/soulmarks-missing-page/","/works/soulmarks-missing-project/"])await check("branded 404 "+path,async()=>{const s=await(await get(path,404)).text();assert.ok(s.includes("Lost the")&&s.includes("Back home")&&s.includes("noindex"))});
 for(const [from,to] of [["/book/","/contact/"],["/works/oni-flame/index.html","/works/oni-flame/"]])await check("legacy redirect "+from,async()=>{const r=await fetch(base+from,{redirect:"follow",signal:AbortSignal.timeout(20000)});assert.equal(r.status,200);assert.equal(new URL(r.url).pathname,to);await r.body?.cancel()});
