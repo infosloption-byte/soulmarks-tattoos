@@ -186,3 +186,22 @@ test("phone footer and contact alignment and vector consultation logo",async ({p
   const bottom=await page.locator(".footer-bottom").boundingBox(),top=await page.locator(".footer-bottom a").boundingBox();
   expect(bottom!.x+bottom!.width-(top!.x+top!.width)).toBeLessThan(35);
 });
+
+test("gallery frame stays bounded at phone, tablet and desktop widths",async ({page})=>{
+  for(const width of [320,375,425,600,768,1024,1440]){
+    await page.setViewportSize({width,height:660});
+    await page.goto("/works/oni-flame/");
+    const frame=page.locator(".media-stage"),image=page.locator("#stageContent img");
+    await expect.poll(()=>image.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true);
+    const f=await frame.boundingBox(),i=await image.boundingBox();
+    expect(f!.height).toBeLessThanOrEqual(451);
+    expect(Math.abs(i!.width-i!.height)).toBeLessThan(3);
+    expect(Math.abs(f!.height-i!.height)).toBeLessThan(4);
+    await page.locator("#nextMedia").click();
+    await expect(page.locator("#mediaCount")).toContainText("02 / 03");
+    const info=await page.locator(".project-info").boundingBox(),related=await page.locator(".related-projects").boundingBox(),cta=await page.locator(".mini-cta").boundingBox();
+    expect(related!.y-(info!.y+info!.height)).toBeGreaterThanOrEqual(30);
+    expect(cta!.y).toBeGreaterThanOrEqual(related!.y+related!.height-1);
+    if(width<=767) await expect(page.locator(".footer-grid>div").first()).toHaveCSS("text-align","center");
+  }
+});

@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import parse, { domToReact, Element, type DOMNode, type HTMLReactParserOptions } from "html-react-parser";
 import { StructuredData } from "@/components/structured-data";
 import { requirePage } from "@/lib/site-content";
@@ -46,7 +47,7 @@ function RelatedProjects({slug}: {slug:string}) {
   if (!related.length) return null;
   return <section className="wrap section related-projects" aria-labelledby="related-title">
     <div className="secthead"><div><div className="eyebrow">The ink archive</div><h2 className="inline-title" id="related-title">Related <em>projects.</em></h2></div><a className="btn ghost" href="/works/">View all work ↗</a></div>
-    <div className="wall" aria-label="Related projects">{related.map(card=><div className="related-card-slot" key={card.slug}>{parse(card.html,options)}</div>)}</div>
+    <div className="wall" aria-label="Related projects">{related.map(card=><Fragment key={card.slug}>{parse(card.html,options)}</Fragment>)}</div>
   </section>;
 }
 export function SitePage({ route }: { route: string }) {

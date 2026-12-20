@@ -316,3 +316,40 @@ main#home:focus{outline:none}
  .project-back .btn{width:auto}
  .related-projects .secthead{align-items:center}
 }
+
+/* v0.5.6 revision 2 — a bounded frame, not intrinsic image height, controls the gallery. */
+main .project-layout{column-gap:5%;row-gap:32px;align-items:start;padding-bottom:clamp(36px,5vw,72px)}
+main .project-layout>div{min-width:0;min-height:0}
+main .project-layout .media-stage{--stage-limit:min(560px,68vh);--stage-limit:min(560px,68dvh);position:relative;display:block;width:min(100%,calc(var(--stage-limit) * var(--media-ratio,1.333333)));max-width:100%;height:auto;aspect-ratio:var(--media-ratio,1.333333);min-height:0;max-height:var(--stage-limit);margin-inline:auto;overflow:hidden}
+main .project-layout .media-stage #stageContent{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;margin:0;padding:0;overflow:hidden}
+main .project-layout .media-stage #stageContent>img,main .project-layout .media-stage #stageContent>video,main .project-layout .media-stage #stageContent>.art{display:block;width:100%;height:100%;max-width:100%;max-height:100%;min-width:0;min-height:0;aspect-ratio:auto;object-fit:contain;object-position:center;margin:0}
+main .project-layout .media-stage #stageContent>.art{display:grid;place-items:center}
+main .project-layout .zoom-media{z-index:2}
+main .related-projects{padding-block:clamp(36px,5vw,72px);clear:both}
+main .related-projects .wall{row-gap:34px}
+main:has(>.project-layout)>.mini-cta{margin-top:0;padding-top:clamp(36px,5vw,65px);padding-bottom:clamp(36px,5vw,65px)}
+@media(max-width:1023px){
+ main .project-layout{row-gap:32px;padding-bottom:40px}
+ main .related-projects{padding-block:40px}
+ main:has(>.project-layout)>.mini-cta{padding-block:40px}
+}
+@media(max-width:800px){
+ main .project-layout{grid-template-columns:minmax(0,1fr);column-gap:0;row-gap:32px}
+ main .project-layout .media-stage{--stage-limit:min(520px,68vh);--stage-limit:min(520px,68dvh)}
+ main .project-layout .project-info{margin:0;min-width:0}
+}
+@media(max-width:767px){
+ .site-footer .footer-grid{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center;gap:24px}
+ .site-footer .footer-grid>div{grid-column:auto;width:100%;text-align:center}
+ .site-footer .footer-grid .brand{display:inline-flex;align-items:center;justify-content:center;text-align:left;margin-inline:auto}
+ .site-footer .footer-grid p{margin-inline:auto;text-align:center}
+ .site-footer .footer-grid .footer-label,.site-footer .footer-grid>div>a:not(.brand){text-align:center}
+ .site-footer .footer-bottom{flex-direction:row;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+ .site-footer .footer-bottom a{margin-left:auto;text-align:right;white-space:nowrap}
+}
+@media(max-width:480px){
+ main .project-layout .media-stage{--stage-limit:68vh;--stage-limit:68dvh}
+ main .related-projects .secthead{flex-wrap:wrap;justify-content:center;gap:16px}
+ main .related-projects .secthead>div{width:100%}
+ main .project-layout{padding-bottom:36px}
+}

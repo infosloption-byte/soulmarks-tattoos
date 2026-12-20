@@ -57,3 +57,7 @@ Preserve the approved layouts and assets. Combine the media manifest and compati
 
 ## v0.5.6 — responsive refinements
 Main gallery images explicitly use intrinsic height and bounded width, with mobile grid sizing and a constrained preview stage. Every project detail has a visible back link above the gallery and a related-project section reusing the archive cards and preview dialog, excluding itself and prioritizing matching categories. Footer content and contact cards are centered at the existing phone breakpoint (480px); footer back-to-top aligns right and contact identifiers are emphasized. The consultation monogram uses the existing vector paths inline at a larger size, without raster conversion. Desktop/tablet footer and contact styling remain unchanged.
+
+
+### v0.5.6 revision 2
+The gallery frame now uses an explicit media aspect ratio, a viewport-relative height cap (560px maximum on desktop), and an absolutely positioned media interior. This prevents intrinsic dimensions from expanding the frame. A fixed vertical grid gap and explicit section padding separate project information, related cards and mini CTA. Footer phone breakpoint now covers widths up to 767px; tablets 768px and above retain their existing footer rules. Related cards are direct grid children. Popup sizing is untouched.

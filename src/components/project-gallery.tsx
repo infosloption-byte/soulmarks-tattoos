@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type TouchEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, type TouchEvent } from "react";
 import { Media, mediaLabel as label } from "@/components/media";
 import { mediaSizes } from "@/lib/media-sizes";
 import type { MediaItem, ProjectMedia } from "@/types/media";
@@ -49,6 +49,8 @@ export function ProjectGallery({ slug, project, kicker, children }: {slug: strin
   const returnFocus = useRef<HTMLElement | null>(null);
   const touch = useRef({x:0,y:0});
   const item = items[index] || items[0];
+  const ratio = item.type === "video" ? 16/9 : item.width && item.height ? item.width/item.height : 4/3;
+  const stageStyle = { "--media-ratio": ratio } as CSSProperties;
   const pause = () => { stage.current?.querySelector("video")?.pause(); fullContent.current?.querySelector("video")?.pause(); };
   function move(n: number) { pause(); setIndex((n+items.length)%items.length); setStatus(blank); setFullStatus(blank); }
   function openViewer(n?: number) {
@@ -93,7 +95,7 @@ export function ProjectGallery({ slug, project, kicker, children }: {slug: strin
   return <>
     <section className="wrap section project-layout" data-project={slug} onKeyDown={keys}>
       <div>
-        <div className="media-stage"><div id="stageContent" ref={stage} role={item.type !== "video" ? "button" : undefined} tabIndex={item.type !== "video" ? 0 : undefined} aria-label={item.type !== "video" ? "Enlarge "+label(item) : undefined} onKeyDown={event => { if(item.type !== "video" && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); event.stopPropagation(); openViewer(); } }} onClick={() => {if(item.type !== "video") openViewer();}} onTouchStart={touchStart} onTouchEnd={touchEnd}>
+        <div className="media-stage" style={stageStyle}><div id="stageContent" ref={stage} role={item.type !== "video" ? "button" : undefined} tabIndex={item.type !== "video" ? 0 : undefined} aria-label={item.type !== "video" ? "Enlarge "+label(item) : undefined} onKeyDown={event => { if(item.type !== "video" && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); event.stopPropagation(); openViewer(); } }} onClick={() => {if(item.type !== "video") openViewer();}} onTouchStart={touchStart} onTouchEnd={touchEnd}>
           <Media key={index} item={item} concept={project.concept} sizes={mediaSizes.stage}/>
         </div><button id="zoomMedia" className="zoom-media" aria-label={item.type === "video" ? "Open video viewer" : "Enlarge image"} onClick={() => openViewer()}>⤢</button></div>
         <div className="media-tools"><button id="prevMedia" aria-label="Previous media" onClick={() => move(index-1)}>←</button><span className="media-count" id="mediaCount" aria-live="polite">{String(index+1).padStart(2,"0")} / {String(items.length).padStart(2,"0")} — {label(item)}</span><button id="nextMedia" aria-label="Next media" onClick={() => move(index+1)}>→</button></div>
