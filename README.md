@@ -61,3 +61,7 @@ Main gallery images explicitly use intrinsic height and bounded width, with mobi
 
 ### v0.5.6 revision 2
 The gallery frame now uses an explicit media aspect ratio, a viewport-relative height cap (560px maximum on desktop), and an absolutely positioned media interior. This prevents intrinsic dimensions from expanding the frame. A fixed vertical grid gap and explicit section padding separate project information, related cards and mini CTA. Footer phone breakpoint now covers widths up to 767px; tablets 768px and above retain their existing footer rules. Related cards are direct grid children. Popup sizing is untouched.
+
+
+### v0.5.6 revision 3
+The collapsed navigation uses bold Inter at 18–24px, with active route text and divider in the existing brand red. The existing 1200px menu breakpoint, scrollable menu, booking CTA, keyboard controls, desktop navigation and route matching are retained.

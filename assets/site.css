@@ -353,3 +353,10 @@ main:has(>.project-layout)>.mini-cta{margin-top:0;padding-top:clamp(36px,5vw,65p
  main .related-projects .secthead>div{width:100%}
  main .project-layout{padding-bottom:36px}
 }
+
+/* v0.5.6 revision 3 — stronger typography in the existing collapsed menu. */
+@media(max-width:1200px){
+ .top .navlinks.open>a{font-family:Inter,Arial,sans-serif;font-size:clamp(18px,4.5vw,24px);font-weight:700;line-height:1.25;letter-spacing:.045em;min-height:56px;padding-block:15px;white-space:normal;color:var(--paper)}
+ .top .navlinks.open>a[aria-current="page"]{color:var(--red);border-bottom:1px solid var(--red)}
+ .top .navlinks.open>a.mobile-book,.top .navlinks.open>a:hover{color:var(--red)}
+}

@@ -205,3 +205,21 @@ test("gallery frame stays bounded at phone, tablet and desktop widths",async ({p
     if(width<=767) await expect(page.locator(".footer-grid>div").first()).toHaveCSS("text-align","center");
   }
 });
+
+test("collapsed navigation has bold text and red current section",async ({page})=>{
+  for(const width of [320,375,425,768,1200]){
+    await page.setViewportSize({width,height:660});
+    await page.goto("/works/oni-flame/");
+    await page.locator(".menu").click();
+    const active=page.locator('#navlinks a[aria-current="page"]');
+    await expect(active).toHaveText("Our work");
+    await expect(active).toHaveCSS("font-weight","700");
+    await expect(active).toHaveCSS("color","rgb(250, 32, 40)");
+    expect(await active.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(18);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".menu")).toHaveAttribute("aria-expanded","false");
+  }
+  await page.setViewportSize({width:1440,height:900});await page.goto("/works/");
+  await expect(page.locator(".menu")).toBeHidden();
+  await expect(page.locator('#navlinks a[aria-current="page"]')).toHaveCSS("font-size","14px");
+});
