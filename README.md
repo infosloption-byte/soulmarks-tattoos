@@ -80,3 +80,8 @@ Isolate the inline loading script and generated compatibility runtime in separat
 ## v0.6.1
 
 The homepage now serves the optimized landscape studio film with a deferred MP4, poster and caption track. This release preserves the linked developer credit and fixes the booking redirect, duplicate project preview dialog, and accessibility issues found during verification. See [the production release guide](docs/production-release.md) for the audit results and rollback point.
+
+
+## v0.7.0
+
+The existing Next.js app now includes the owner admin foundation. A production Supabase project supplies owner membership and authenticator-app verification. The protected dashboard lists the live portfolio. Follow the [admin setup guide](docs/admin-setup.md) to enable access on the existing Vercel project.

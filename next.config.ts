@@ -26,6 +26,10 @@ const config: NextConfig = {
     const assetCache = [{ key: "Cache-Control", value: "public, max-age=3600, must-revalidate" }];
     return [
       { source: "/:path*", headers: security },
+      { source: "/admin/:path*", headers: [
+        { key: "Cache-Control", value: "private, no-store" },
+        { key: "X-Robots-Tag", value: "noindex, nofollow" },
+      ] },
       { source: "/assets/:path*", headers: assetCache },
       { source: "/media/:path*", headers: assetCache },
     ];
@@ -38,6 +42,6 @@ const config: NextConfig = {
       { source: "/works/:slug/index.html", destination: "/works/:slug/", permanent: true },
     ];
   },
-  // All public pages are statically generated; no custom backend.
+  // Public pages are statically generated. Admin routes verify access on the server.
 };
 export default config;

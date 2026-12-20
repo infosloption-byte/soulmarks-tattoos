@@ -1,0 +1,180 @@
+.workspace {
+  min-height: 100vh;
+  color: #f5eee7;
+  background: #161414;
+  font-family: Inter, system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px clamp(18px, 5vw, 70px);
+  border-bottom: 1px solid #493839;
+}
+
+.brand {
+  font-family: Anton, Impact, sans-serif;
+  font-size: 1.25rem;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+
+.workspace a {
+  color: #f5eee7;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+.panel,
+.dashboard {
+  width: min(calc(100% - 36px), 460px);
+  margin: clamp(28px, 8vh, 90px) auto;
+}
+
+.panel,
+.projects {
+  padding: clamp(20px, 5vw, 36px);
+  background: #231e1e;
+  border: 1px solid #5b4444;
+  border-radius: 12px;
+}
+
+.dashboard {
+  width: min(calc(100% - 36px), 860px);
+}
+
+.dashboardHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.workspace h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 4vw, 2.45rem);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+
+.workspace h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.panel > p {
+  margin: 16px 0;
+  color: #e3d6cc;
+}
+
+.form {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.form label {
+  margin-top: 6px;
+  color: #f5eee7;
+  font-size: .92rem;
+  font-weight: 600;
+}
+
+.form input:not([type="hidden"]) {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #8a7575;
+  border-radius: 6px;
+  background: #181515;
+  color: #fffaf4;
+  font: inherit;
+}
+
+.primary,
+.secondary {
+  min-height: 44px;
+  padding: 9px 15px;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.primary {
+  margin-top: 10px;
+  border: 1px solid #ff6a72;
+  background: #ff6a72;
+  color: #251415;
+}
+
+.primary:disabled {
+  opacity: .75;
+  cursor: wait;
+}
+
+.secondary {
+  border: 1px solid #8a7575;
+  background: transparent;
+  color: #f5eee7;
+}
+
+.panel > form:not(.form) {
+  margin-top: 16px;
+}
+
+.workspace :is(a, input, button, summary):focus-visible {
+  outline: 2px solid #ff8990;
+  outline-offset: 4px;
+}
+
+.error {
+  margin: 4px 0;
+  color: #ffa4a8;
+}
+
+.qr {
+  display: block;
+  padding: 9px;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.manual {
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.manual summary {
+  cursor: pointer;
+}
+
+.projectList {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.projectList li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 13px 0;
+  border-top: 1px solid #5b4444;
+}
+
+.projectType {
+  display: block;
+  color: #d8c5bb;
+  font-size: .88rem;
+}

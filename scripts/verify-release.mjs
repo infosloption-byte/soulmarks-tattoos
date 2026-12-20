@@ -34,4 +34,14 @@ await check("homepage video byte ranges",async()=>{const r=await get("/media/hom
 await check("optimized photograph",async()=>{const r=await get("/_next/image/?url=%2Fmedia%2Foni-flame-1.webp&w=384&q=85");assert.ok(r.headers.get("content-type")?.startsWith("image/"));await r.body?.cancel()});
 for(const path of ["/soulmarks-missing-page/","/works/soulmarks-missing-project/"])await check("branded 404 "+path,async()=>{const s=await(await get(path,404)).text();assert.ok(s.includes("Lost the")&&s.includes("Back home")&&s.includes("noindex"))});
 for(const [from,to] of [["/book/","/contact/"],["/works/oni-flame/index.html","/works/oni-flame/"]])await check("legacy redirect "+from,async()=>{const r=await fetch(base+from,{redirect:"follow",signal:AbortSignal.timeout(20000)});assert.equal(r.status,200);assert.equal(new URL(r.url).pathname,to);await r.body?.cancel()});
+if (process.env.EXPECT_ADMIN_DISABLED === "1") {
+  for (const path of ["/admin/", "/admin/login/", "/admin/mfa/"]) {
+    await check("unconfigured admin " + path, async () => {
+      const response = await get(path,404);
+      assert.match(response.headers.get("x-robots-tag") || "", /noindex/);
+      assert.match(response.headers.get("cache-control") || "", /no-store/);
+      await response.body?.cancel();
+    });
+  }
+}
 console.log(JSON.stringify({passed:checks,failed:failures,base}));if(failures)process.exitCode=1;
