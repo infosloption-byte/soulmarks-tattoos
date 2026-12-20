@@ -178,3 +178,55 @@
   color: #d8c5bb;
   font-size: .88rem;
 }
+
+.projects + .projects {
+  margin-top: 22px;
+}
+
+.form select,
+.form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #8a7575;
+  border-radius: 6px;
+  background: #181515;
+  color: #fffaf4;
+  font: inherit;
+}
+
+.mediaFieldset,
+.mediaEditor {
+  min-width: 0;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #705656;
+  border-radius: 8px;
+}
+
+.mediaEditor {
+  display: grid;
+  gap: 8px;
+}
+
+.thumbnail {
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.actions .primary {
+  margin-top: 0;
+}
+
+.inlineControl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

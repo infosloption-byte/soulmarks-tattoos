@@ -34,7 +34,7 @@ function Download({ id, item, setStatus }: {id: string; item: MediaItem; setStat
       setStatus({text:"Download prepared."});
     } catch { setStatus({text:"Direct download unavailable from this host. ",url:target.href,kind:"external"}); }
   }
-  return <a className="btn ghost" id={id} hidden={!enabled} href={enabled ? item.src : undefined} download={enabled ? filename(item.src!) : undefined} target={external ? "_blank" : undefined} rel={external ? "noopener" : undefined} onClick={download}>Download ↓</a>;
+  return <a className="btn ghost" id={id} hidden={!enabled} href={enabled ? item.downloadHref ?? item.src : undefined} download={enabled ? filename(item.src!) : undefined} target={external ? "_blank" : undefined} rel={external ? "noopener" : undefined} onClick={download}>Download ↓</a>;
 }
 export function ProjectGallery({ slug, project, kicker, children }: {slug: string; project: ProjectMedia; kicker: string; children: ReactNode}) {
   const items = project.items;

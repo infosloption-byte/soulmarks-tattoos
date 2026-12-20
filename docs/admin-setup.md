@@ -24,3 +24,13 @@ Vercel Preview builds return 404 for the admin routes, even if Supabase settings
 Confirm that anonymous sessions reach the sign-in page, an authenticated account outside the allowlist cannot open the admin area, and an owner session at AAL1 must verify an authenticator code before viewing the dashboard. Check that the published portfolio remains public and that the root admin route and sign-in page return private, no-store responses.
 
 To revoke someone’s admin access, remove their row from `public.soulmarks_owners`. The application checks membership on each protected request.
+
+## Manage the portfolio
+
+Open **Manage portfolio projects** after verifying your authenticator code. Create a draft or open an existing project for editing. Existing projects retain their public URLs when edited.
+
+- Set the title, description, style, and studio-work or concept classification.
+- Upload JPG, PNG or WebP images up to 12 MB and MP4 or WebM videos up to 50 MB. Files upload directly to a private Supabase Storage bucket.
+- Add alt text for photos, captions as needed, a cover image and gallery order. A project can hold up to 24 media items.
+- Use **Save draft** to keep edits private. Use **Publish** to update Works, the project page, the sitemap, and the portfolio data feeds. The admin can republish an archived project using the retained draft.
+- **Archive project** removes the public listing, project page and media access for new requests. Previously issued signed media URLs expire within two minutes.

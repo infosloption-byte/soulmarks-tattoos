@@ -85,3 +85,7 @@ The homepage now serves the optimized landscape studio film with a deferred MP4,
 ## v0.7.0
 
 The existing Next.js app now includes the owner admin foundation. A production Supabase project supplies owner membership and authenticator-app verification. The protected dashboard lists the live portfolio. Follow the [admin setup guide](docs/admin-setup.md) to enable access on the existing Vercel project.
+
+## v0.7.1
+
+The owner admin can manage portfolio drafts, upload gallery media, and publish or archive projects. The public archive, project pages, sitemap and portfolio reference feeds use the published snapshots. See [the admin guide](docs/admin-setup.md) for the workflow.
