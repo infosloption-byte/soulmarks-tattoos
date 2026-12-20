@@ -1,157 +1,182 @@
 "use client";
+
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
-import { Upload } from "tus-js-client";
-import { mediaBucket, uploadTypes, type PortfolioItem } from "@/lib/portfolio/model";
-import { startUpload, finishUpload } from "./portfolio-upload";
+import { uploadTypes, type PortfolioItem } from "@/lib/portfolio/model";
+import type { SaveResult } from "./portfolio-editor";
+import { startUpload } from "./portfolio-upload";
 import styles from "./admin.module.css";
 
-type QueuedFile = {
-  id: string;
-  file: File;
-  alt: string;
-  error?: string;
-  stored?: { name: string; width?: number; height?: number };
-};
+type QueueItem = { id: string; file: File; stored?: string };
+type Project = { slug: string; revision: number | null; draft: Record<string, unknown> };
 
-async function transferFile(slug: string, file: File, onProgress: (value: number) => void) {
-  const permit = await startUpload(slug, file.type, file.size);
-  if (!permit.token || !permit.endpoint || !permit.path || !permit.file) throw new Error(permit.error);
-  const token = permit.token;
-  await new Promise<void>((resolve, reject) => {
-    const operation = new Upload(file, {
-      endpoint: permit.endpoint,
-      retryDelays: [0, 1500, 3000, 5000],
-      headers: { "x-signature": token },
-      uploadDataDuringCreation: true,
-      storeFingerprintForResuming: false,
-      chunkSize: 6 * 1024 * 1024,
-      metadata: { bucketName: mediaBucket, objectName: permit.path, contentType: file.type, cacheControl: "3600" },
-      onError: () => reject(new Error("Upload interrupted. Retry this file.")),
-      onProgress: (sent, total) => onProgress(total ? Math.round(sent * 100 / total) : 0),
-      onSuccess: () => resolve(),
-    });
-    operation.start();
-  });
-  if (file.type.startsWith("image/")) {
-    try {
-      const image = await createImageBitmap(file);
-      const dimensions = { width: image.width, height: image.height };
-      image.close();
-      return { name: permit.file, ...dimensions };
-    } catch {
-      // Keep the original asset even when the browser cannot read its dimensions.
-    }
+function fileType(file: File) {
+  const extension = file.name.split(".").pop()?.toLowerCase();
+  const inferred = extension === "jpeg" ? "jpg" : extension;
+  if (Object.hasOwn(uploadTypes, file.type)) return file.type as keyof typeof uploadTypes;
+  if (!file.type || file.type === "application/octet-stream") {
+    return (Object.keys(uploadTypes) as (keyof typeof uploadTypes)[]).find(mime => uploadTypes[mime].extension === inferred);
   }
-  return { name: permit.file };
 }
 
-export function MediaUploadForm({ slug, revision, remaining, disabled, onBusy, onAttached }: {
-  slug: string;
-  revision: number;
-  remaining: number;
-  disabled: boolean;
-  onBusy: (value: boolean) => void;
-  onAttached: (item: PortfolioItem, revision: number, file: File) => void;
-}) {
-  const router = useRouter();
-  const [queue, setQueue] = useState<QueuedFile[]>([]);
-  const [active, setActive] = useState("");
-  const [progress, setProgress] = useState(0);
-  const [message, setMessage] = useState("");
-  const [selectionError, setSelectionError] = useState("");
+async function directUpload(slug: string, file: File, onProgress: (percent: number) => void) {
+  const mime = fileType(file);
+  if (!mime) throw new Error("Unsupported format. For video, use MP4 or WebM.");
+  const permit = await startUpload(slug, mime, file.size);
+  if (!permit.url || !permit.key || !permit.file) throw new Error(permit.error || "Upload authorization failed.");
+  const body = new FormData();
+  body.append("cacheControl", "3600");
+  body.append("", file.type === mime ? file : file.slice(0, file.size, mime), file.name);
 
-  function queueFiles(files: FileList) {
-    setMessage("");
-    const entries = Array.from(files, file => ({ id: crypto.randomUUID(), file, alt: "" }));
-    const valid = entries.filter(({ file }) => {
-      const format = Object.hasOwn(uploadTypes, file.type) ? uploadTypes[file.type as keyof typeof uploadTypes] : undefined;
-      return format && file.size > 0 && file.size <= format.limit;
-    });
-    const remainingSlots = Math.max(0, remaining - queue.length);
-    const accepted = valid.slice(0, remainingSlots);
-    setQueue(current => [...current, ...accepted]);
-    const errors = [
-      entries.length > valid.length ? "Some files are unsupported or exceed the size limit (12 MB per image, 50 MB per video)." : "",
-      valid.length > accepted.length ? "Some files exceed the remaining gallery slots." : "",
-    ];
-    setSelectionError(errors.filter(Boolean).join(" "));
+  await new Promise<void>((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open("PUT", permit.url);
+    request.setRequestHeader("apikey", permit.key);
+    request.setRequestHeader("x-upsert", "false");
+    request.timeout = 600_000;
+    request.upload.onprogress = event => {
+      if (event.lengthComputable) onProgress(Math.round(event.loaded / event.total * 100));
+    };
+    request.onload = () => {
+      if (request.status >= 200 && request.status < 300) resolve();
+      else if (request.status === 413) reject(new Error("The file exceeds the storage size limit."));
+      else reject(new Error("Storage rejected the file (HTTP " + request.status + ")."));
+    };
+    request.onerror = request.ontimeout = () => reject(new Error("The upload connection was interrupted. Try Save again."));
+    request.send(body);
+  });
+  return permit.file;
+}
+
+export function ProjectForm({ project, types, initialTags, previews, save, onBusy, onSaved }: {
+  project: Project;
+  types: string[];
+  initialTags: string[];
+  previews: Record<string,string>;
+  save: (form: FormData) => Promise<SaveResult>;
+  onBusy: (value: boolean) => void;
+  onSaved: () => void;
+}) {
+  const [title, setTitle] = useState(String(project.draft.name ?? ""));
+  const [tags, setTags] = useState(initialTags);
+  const [queue, setQueue] = useState<QueueItem[]>([]);
+  const [removed, setRemoved] = useState<number[]>([]);
+  const [identity, setIdentity] = useState({ slug: project.slug, revision: project.revision });
+  const [pending, setPending] = useState(false);
+  const [progress, setProgress] = useState("");
+  const [error, setError] = useState("");
+  const current = (project.draft.media ?? []) as PortfolioItem[];
+
+  function addFiles(files: FileList) {
+    setError("");
+    const accepted: QueueItem[] = [];
+    const rejected: string[] = [];
+    for (const file of Array.from(files)) {
+      const mime = fileType(file);
+      if (!mime || !file.size || file.size > uploadTypes[mime].limit) {
+        rejected.push(file.name + " (unsupported format or too large)");
+      } else if (current.length - removed.length + queue.length + accepted.length >= 24) {
+        rejected.push(file.name + " (gallery is full)");
+      } else accepted.push({ id: crypto.randomUUID(), file });
+    }
+    setQueue(old => [...old, ...accepted]);
+    if (rejected.length) setError(rejected.join("; "));
   }
 
-  async function upload(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (disabled || !queue.length || queue.length > remaining) return;
+    if (pending) return;
+    if (!title.trim() || !tags.length) {
+      setError("Enter a title and select at least one tattoo type.");
+      return;
+    }
+    if (current.length - removed.length + queue.length > 24) {
+      setError("A project can hold up to 24 photos and videos.");
+      return;
+    }
+    setPending(true);
     onBusy(true);
-    setMessage("");
-    let nextRevision = revision;
-    let added = 0;
-    let failed = 0;
+    setError("");
+    const fields = new FormData();
+    fields.set("name", title);
+    fields.set("tags", JSON.stringify(tags));
+    let currentIdentity = identity;
+    let activeFile = "";
     try {
-      for (const entry of queue) {
-        setActive(entry.file.name);
-        setProgress(0);
-        let stored = entry.stored;
-        try {
-          stored ??= await transferFile(slug, entry.file, setProgress);
-          const result = await finishUpload(slug, stored.name, entry.file.type, entry.alt, nextRevision, stored.width, stored.height);
-          if (!result.item || result.revision === undefined) {
-            if (result.conflict) {
-              setQueue(current => current.map(item => item.id === entry.id ? { ...item, stored, error: result.error } : item));
-              failed++;
-              break;
-            }
-            throw new Error(result.error);
-          }
-          nextRevision = result.revision;
-          onAttached(result.item, nextRevision, entry.file);
-          setQueue(current => current.filter(item => item.id !== entry.id));
-          added++;
-        } catch (error) {
-          failed++;
-          setQueue(current => current.map(item => item.id === entry.id
-            ? { ...item, stored, error: error instanceof Error && error.message ? error.message : "The file could not be uploaded." }
-            : item));
-          if (stored) break;
-        }
+      if (currentIdentity.revision === null) {
+        setProgress("Preparing project…");
+        fields.set("intent", "prepare");
+        fields.set("slug", currentIdentity.slug);
+        const prepared = await save(fields);
+        if (!prepared.slug || prepared.revision === undefined) throw new Error(prepared.error || "Could not prepare the project.");
+        currentIdentity = { slug: prepared.slug, revision: prepared.revision };
+        setIdentity(currentIdentity);
       }
-      if (added) router.refresh();
-      setMessage(`${added} of ${queue.length} files added to the draft.${failed ? " Check the messages beside the remaining files." : ""}`);
+      const uploaded: string[] = [];
+      for (const entry of queue) {
+        activeFile = entry.file.name;
+        setProgress("Uploading " + activeFile + "…");
+        const stored = entry.stored ?? await directUpload(currentIdentity.slug, entry.file,
+          percent => setProgress("Uploading " + entry.file.name + " · " + percent + "%"));
+        setQueue(old => old.map(item => item.id === entry.id ? { ...item, stored } : item));
+        uploaded.push(stored);
+      }
+      activeFile = "";
+      setProgress("Saving project…");
+      fields.set("intent", "save");
+      fields.set("slug", currentIdentity.slug);
+      fields.set("revision", String(currentIdentity.revision));
+      fields.set("removed", JSON.stringify(removed));
+      fields.set("uploaded", JSON.stringify(uploaded));
+      const result = await save(fields);
+      if (result.error) throw new Error(result.error);
+      onSaved();
+    } catch (cause) {
+      setError((activeFile ? activeFile + " · " : "") + (cause instanceof Error ? cause.message : "The project could not be saved."));
     } finally {
-      setActive("");
+      setPending(false);
+      setProgress("");
       onBusy(false);
     }
   }
 
   return (
-    <form onSubmit={upload} className={styles.form}>
-      <label htmlFor="upload-files">Images and videos</label>
-      <input id="upload-files" type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
-        disabled={disabled || remaining <= queue.length}
-        onChange={event => {
-          if (event.currentTarget.files) queueFiles(event.currentTarget.files);
-          event.currentTarget.value = "";
-        }}/>
-      <small>{remaining} slots remaining. Save any removals to free up more space.</small>
-      {selectionError && <p role="alert" className={styles.error}>{selectionError}</p>}
-      {queue.map(entry => (
-        <fieldset key={entry.id}>
-          <legend>{entry.file.name}</legend>
-          <label htmlFor={entry.id}>Alt text or video description</label>
-          <input id={entry.id} maxLength={250} value={entry.alt} disabled={disabled} required
-            onChange={event => {
-              const alt = event.target.value;
-              setQueue(items => items.map(item => item.id === entry.id ? { ...item, alt } : item));
-            }}/>
-          {entry.error && <p role="alert" className={styles.error}>{entry.error}</p>}
-          <button type="button" className={styles.secondary} disabled={disabled}
-            onClick={() => setQueue(items => items.filter(item => item.id !== entry.id))}>Remove from upload queue</button>
-        </fieldset>
-      ))}
-      {active && <label>Uploading {active}<progress value={progress} max={100}>{progress}%</progress></label>}
-      {message && <p role="status">{message}</p>}
-      <button type="submit" className={styles.primary} disabled={disabled || !queue.length || queue.length > remaining}>
-        {active ? "Uploading…" : `Add ${queue.length || ""} ${queue.length === 1 ? "file" : "files"} to draft`.replace(/ +/g, " ")}
-      </button>
+    <form onSubmit={submit} className={styles.portfolioForm}>
+      <label>Project title<input value={title} onChange={event => setTitle(event.target.value)} maxLength={160} required disabled={pending}/></label>
+      <fieldset disabled={pending}>
+        <legend>Tattoo types</legend>
+        <div className={styles.tagOptions}>
+          {Array.from(new Set([...types,...tags])).map(tag => <button type="button" key={tag} aria-pressed={tags.includes(tag)}
+            onClick={() => setTags(old => old.includes(tag) ? old.filter(value => value !== tag) : [...old,tag])}>{tag}</button>)}
+        </div>
+      </fieldset>
+      <fieldset disabled={pending}>
+        <legend>Photos and videos</legend>
+        {current.map((item, index) => {
+          const url = item.path ? previews[item.path] : item.src;
+          const marked = removed.includes(index);
+          return <div key={item.src ?? index} className={styles.mediaRow}>
+            {item.type === "image" && url && <img src={url} width={112} height={76} alt={item.alt || ""} style={{objectFit:"cover"}}/>}
+            {item.type === "video" && url && <video src={url} controls playsInline preload="none" aria-label={item.alt || "Project video"}/>}
+            <span>{item.type === "video" ? "Video" : "Photo"} {index + 1}{marked ? " · marked for removal" : ""}</span>
+            <button type="button" className={styles.secondary} aria-label={(marked ? "Undo removal of " : "Remove ") + (item.type === "video" ? "video " : "photo ") + (index + 1)}
+              onClick={() => setRemoved(old => marked ? old.filter(value => value !== index) : [...old,index])}>{marked ? "Undo" : "Remove"}</button>
+          </div>;
+        })}
+        {queue.map(item => <div key={item.id} className={styles.mediaRow}>
+          <span>{item.file.name}{item.stored ? " · uploaded" : ""}</span>
+          <button type="button" className={styles.secondary} aria-label={"Remove " + item.file.name}
+            onClick={() => setQueue(old => old.filter(value => value.id !== item.id))}>Remove</button>
+        </div>)}
+        <label>Add photos or videos<input type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,.mp4,.webm"
+          onChange={event => {
+            if (event.currentTarget.files) addFiles(event.currentTarget.files);
+            event.currentTarget.value = "";
+          }}/></label>
+        <small>JPG, PNG or WebP up to 12 MB. MP4 or WebM up to 50 MB.</small>
+      </fieldset>
+      {progress && <p role="status">{progress}</p>}
+      {error && <p role="alert" className={styles.error}>{error}</p>}
+      <button type="submit" className={styles.primary} disabled={pending}>{pending ? "Saving…" : "Save project"}</button>
     </form>
   );
 }

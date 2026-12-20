@@ -24,7 +24,8 @@ export async function generateMetadata({ params }: Props) {
   const title = project.title + " | " + siteInfo.name;
   const description = project.description;
   const cover = project.media[project.coverIndex];
-  const images = cover?.src ? [{ url: cover.src, alt: cover.alt }] : undefined;
+  const image = cover?.type === "video" ? cover.poster : cover?.src;
+  const images = image ? [{ url: image, alt: cover?.alt }] : undefined;
   return {
     title, description,
     alternates: { canonical: url, types: { "text/markdown": siteInfo.origin + "/ai/works-" + slug + ".md" } },
