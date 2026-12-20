@@ -1,4 +1,5 @@
 import parse, { domToReact, Element, type DOMNode, type HTMLReactParserOptions } from "html-react-parser";
+import { StructuredData } from "@/components/structured-data";
 import { requirePage } from "@/lib/site-content";
 import { Navigation } from "@/components/navigation";
 import { Consultation } from "@/components/consultation";
@@ -31,6 +32,6 @@ const options: HTMLReactParserOptions = {
 };
 export function SitePage({ route }: { route: string }) {
   const page = requirePage(route);
-  const content = <>{parse(page.before)}<Navigation route={route}/>{parse(page.main, options)}{parse(page.footer)}{parse(page.after, options)}</>;
+  const content = <><StructuredData route={route}/>{parse(page.before)}<Navigation route={route}/>{parse(page.main, options)}{parse(page.footer)}{parse(page.after, options)}</>;
   return route === "" || route === "works" ? <PortfolioProvider projects={projects}>{content}</PortfolioProvider> : content;
 }

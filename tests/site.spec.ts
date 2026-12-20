@@ -85,3 +85,25 @@ test("concept project retains four items and defers video",async ({page})=>{
   await expect(page.locator("#mediaFull video")).toHaveAttribute("preload","none");
   await expect(page.locator("#fullDownload")).toHaveAttribute("href","/media/brand-preview.mp4");
 });
+
+test("SEO canonical and social metadata", async ({page}) => {
+  await page.goto("/works/oni-flame/?media=2");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://soulmarks-tattoos.vercel.app/works/oni-flame/");
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content","Oni Flame Tattoo | Soulmarks Tattoos");
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content","summary_large_image");
+  const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() || "{}");
+  expect(schema["@graph"].some((n:{"@type":string})=>n["@type"]==="TattooParlor")).toBe(true);
+  expect(schema["@graph"].some((n:{"@type":string})=>n["@type"]==="CreativeWork")).toBe(true);
+});
+test("generated sitemap and robots", async ({request}) => {
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.ok()).toBeTruthy();
+  expect((await sitemap.text()).match(/<loc>/g)).toHaveLength(10);
+  const robots = await request.get("/robots.txt");
+  expect(robots.ok()).toBeTruthy();
+  expect(await robots.text()).toContain("User-Agent: *");
+});
+test("legacy HTML path redirects to canonical route",async ({page}) => {
+  await page.goto("/works/oni-flame/index.html");
+  await expect(page).toHaveURL(/\/works\/oni-flame\/$/);
+});
