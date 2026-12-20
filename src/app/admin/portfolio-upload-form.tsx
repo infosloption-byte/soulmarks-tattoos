@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { uploadTypes, type PortfolioItem } from "@/lib/portfolio/model";
 import type { SaveResult } from "./portfolio-editor";
 import { startUpload } from "./portfolio-upload";
 import styles from "./admin.module.css";
 
-type QueueItem = { id: string; file: File; stored?: string };
+type QueueItem = { id: string; file: File; preview: string; kind: "image" | "video"; stored?: string };
 type Project = { slug: string; revision: number | null; draft: Record<string, unknown> };
 
 function fileType(file: File) {
@@ -63,10 +63,25 @@ export function ProjectForm({ project, types, initialTags, previews, save, onBus
   const [identity, setIdentity] = useState({ slug: project.slug, revision: project.revision });
   const [pending, setPending] = useState(false);
   const [progress, setProgress] = useState("");
+  const [transfer, setTransfer] = useState<{ id: string; percent: number } | null>(null);
   const [error, setError] = useState("");
+  const [dragging, setDragging] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const dragDepth = useRef(0);
+  const previewUrls = useRef(new Set<string>());
+  const uploadHelp = useId();
   const current = (project.draft.media ?? []) as PortfolioItem[];
 
+  useEffect(() => {
+    const urls = previewUrls.current;
+    return () => {
+      for (const url of urls) URL.revokeObjectURL(url);
+      urls.clear();
+    };
+  }, []);
+
   function addFiles(files: FileList) {
+    if (pending) return;
     setError("");
     const accepted: QueueItem[] = [];
     const rejected: string[] = [];
@@ -76,10 +91,22 @@ export function ProjectForm({ project, types, initialTags, previews, save, onBus
         rejected.push(file.name + " (unsupported format or too large)");
       } else if (current.length - removed.length + queue.length + accepted.length >= 24) {
         rejected.push(file.name + " (gallery is full)");
-      } else accepted.push({ id: crypto.randomUUID(), file });
+      } else {
+        const preview = URL.createObjectURL(file.type === mime ? file : file.slice(0, file.size, mime));
+        previewUrls.current.add(preview);
+        accepted.push({ id: crypto.randomUUID(), file, preview, kind: uploadTypes[mime].type });
+      }
     }
     setQueue(old => [...old, ...accepted]);
     if (rejected.length) setError(rejected.join("; "));
+  }
+
+  function removeFile(item: QueueItem) {
+    URL.revokeObjectURL(item.preview);
+    previewUrls.current.delete(item.preview);
+    setQueue(old => old.filter(file => file.id !== item.id));
+    setTransfer(old => old?.id === item.id ? null : old);
+    setError("");
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -95,6 +122,7 @@ export function ProjectForm({ project, types, initialTags, previews, save, onBus
     }
     setPending(true);
     onBusy(true);
+    setTransfer(null);
     setError("");
     const fields = new FormData();
     fields.set("name", title);
@@ -112,12 +140,18 @@ export function ProjectForm({ project, types, initialTags, previews, save, onBus
         setIdentity(currentIdentity);
       }
       const uploaded: string[] = [];
-      for (const entry of queue) {
+      for (const [index, entry] of queue.entries()) {
+        if (entry.stored) {
+          uploaded.push(entry.stored);
+          continue;
+        }
         activeFile = entry.file.name;
-        setProgress("Uploading " + activeFile + "…");
-        const stored = entry.stored ?? await directUpload(currentIdentity.slug, entry.file,
-          percent => setProgress("Uploading " + entry.file.name + " · " + percent + "%"));
+        setProgress(`Uploading file ${index + 1} of ${queue.length}…`);
+        setTransfer({ id: entry.id, percent: 0 });
+        const stored = await directUpload(currentIdentity.slug, entry.file,
+          percent => setTransfer({ id: entry.id, percent }));
         setQueue(old => old.map(item => item.id === entry.id ? { ...item, stored } : item));
+        setTransfer(null);
         uploaded.push(stored);
       }
       activeFile = "";
@@ -162,17 +196,68 @@ export function ProjectForm({ project, types, initialTags, previews, save, onBus
               onClick={() => setRemoved(old => marked ? old.filter(value => value !== index) : [...old,index])}>{marked ? "Undo" : "Remove"}</button>
           </div>;
         })}
-        {queue.map(item => <div key={item.id} className={styles.mediaRow}>
-          <span>{item.file.name}{item.stored ? " · uploaded" : ""}</span>
-          <button type="button" className={styles.secondary} aria-label={"Remove " + item.file.name}
-            onClick={() => setQueue(old => old.filter(value => value.id !== item.id))}>Remove</button>
-        </div>)}
-        <label>Add photos or videos<input type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,.mp4,.webm"
+        <div
+          className={styles.uploadDropZone}
+          data-dragging={dragging}
+          onDragEnter={event => {
+            if (!event.dataTransfer.types.includes("Files")) return;
+            event.preventDefault();
+            if (!pending) {
+              dragDepth.current++;
+              setDragging(true);
+            }
+          }}
+          onDragOver={event => {
+            if (!event.dataTransfer.types.includes("Files")) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = pending ? "none" : "copy";
+          }}
+          onDragLeave={() => {
+            dragDepth.current = Math.max(0, dragDepth.current - 1);
+            if (!dragDepth.current) setDragging(false);
+          }}
+          onDrop={event => {
+            event.preventDefault();
+            dragDepth.current = 0;
+            setDragging(false);
+            if (event.dataTransfer.files.length) addFiles(event.dataTransfer.files);
+          }}
+        >
+          <input ref={input} type="file" hidden aria-label="Add photos or videos" multiple
+            accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,.mp4,.webm"
           onChange={event => {
             if (event.currentTarget.files) addFiles(event.currentTarget.files);
             event.currentTarget.value = "";
-          }}/></label>
-        <small>JPG, PNG or WebP up to 12 MB. MP4 or WebM up to 50 MB.</small>
+          }}/>
+          <button type="button" className={styles.uploadBrowse} aria-describedby={uploadHelp} onClick={() => input.current?.click()}>
+            <span className={styles.uploadGlyph} aria-hidden="true">↑</span>
+            <strong>Drag and drop photos or videos</strong>
+            <span className={styles.uploadBrowseLabel}>Browse files</span>
+          </button>
+          <small id={uploadHelp}>JPG, PNG or WebP up to 12 MB. MP4 or WebM up to 50 MB.</small>
+        </div>
+        {queue.length > 0 && <ul className={styles.uploadQueue} aria-label="Selected files">
+          {queue.map(item => {
+            const active = transfer?.id === item.id ? transfer : null;
+            const status = item.stored ? "Uploaded" : active && !pending ? "Upload failed" : "Ready to upload";
+            return <li key={item.id} className={styles.uploadCard}>
+              <div className={styles.uploadThumbnail}>
+                {item.kind === "video"
+                  ? <><video src={item.preview + "#t=0.1"} preload="metadata" muted playsInline aria-hidden="true"/><span aria-hidden="true">▶</span></>
+                  : <img src={item.preview} alt=""/>}
+              </div>
+              <div className={styles.uploadFileInfo}>
+                <strong title={item.file.name}>{item.file.name}</strong>
+                {active && pending ? <>
+                  <small>{active.percent === 100 ? "Finishing upload…" : `Uploading · ${active.percent}%`}</small>
+                  <progress value={active.percent} max={100} aria-label={"Upload progress for " + item.file.name}/>
+                </> : <small data-uploaded={Boolean(item.stored)}>{status}</small>}
+              </div>
+              <button type="button" className={styles.uploadRemove} aria-label={"Remove " + item.file.name}
+                onClick={() => removeFile(item)}>×</button>
+            </li>;
+          })}
+        </ul>}
       </fieldset>
       {progress && <p role="status">{progress}</p>}
       {error && <p role="alert" className={styles.error}>{error}</p>}
