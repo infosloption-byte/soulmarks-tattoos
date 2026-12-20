@@ -15,10 +15,6 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   if (!getAdminConfig()) notFound();
   return (
     <div className={styles.workspace}>
-      <header className={styles.header}>
-        <span className={styles.brand}>Soulmarks Tattoos</span>
-        <a href="/">View website ↗</a>
-      </header>
       {children}
     </div>
   );
