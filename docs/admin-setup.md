@@ -4,7 +4,7 @@ The admin runs in the existing Next.js application and uses the same Vercel prod
 
 ## Connect the production Supabase project
 
-1. In the production Supabase project, apply [the owner migration](../supabase/migrations/20261220000100_soulmarks_owners.sql) once. It creates an owner allowlist whose only browser-accessible operation is reading the signed-in user’s own membership.
+1. In the production Supabase project, apply [the owner migration](../supabase/migrations/20261220121209_soulmarks_owners.sql) once. It creates an owner allowlist whose only browser-accessible operation is reading the signed-in user’s own membership.
 2. Disable public signup in Supabase Auth and keep authenticator-app enrollment and verification enabled. Create the owner in **Authentication → Users**. Set a strong, private password in Supabase. Take the owner's user UUID from that account.
 3. Add the UUID through the Supabase SQL editor. Set the UUID in this statement to the account created in the previous step.
 
