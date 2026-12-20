@@ -53,3 +53,7 @@ Static Next.js route handlers publish /llms.txt, /llms-full.txt, /business.json,
 
 ## v0.5.5 — performance and accessibility
 Preserve the approved layouts and assets. Combine the media manifest and compatibility runtime into a single deferred generated asset. Release the existing branded loading overlay on DOM readiness, with a 450 ms fallback instead of 1600 ms. Cache scroll extent until layout changes; retain heading fit and reveal behavior. Add skip-target focus, keyboard activation for the main image stage, focus return on deep-linked viewer closure, accessible filter announcements, form description/autofill and video labels. Honor reduced-motion settings globally and strengthen focus-visible outlines. Ordinary page styling is unchanged except transient loader timing. Browser and audit checks are required before production release.
+
+
+## v0.5.6 — responsive refinements
+Main gallery images explicitly use intrinsic height and bounded width, with mobile grid sizing and a constrained preview stage. Every project detail has a visible back link above the gallery and a related-project section reusing the archive cards and preview dialog, excluding itself and prioritizing matching categories. Footer content and contact cards are centered at the existing phone breakpoint (480px); footer back-to-top aligns right and contact identifiers are emphasized. The consultation monogram uses the existing vector paths inline at a larger size, without raster conversion. Desktop/tablet footer and contact styling remain unchanged.

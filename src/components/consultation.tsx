@@ -31,7 +31,7 @@ export function Consultation() {
     catch { messageBox.current?.focus(); messageBox.current?.select(); setStatus("Select and copy the message manually."); }
   }
   return <form ref={form} className="form consult" id="enquiry" aria-label="Tattoo consultation" aria-describedby="enquiryHint" onSubmit={submit}>
-    <div className="consult-head"><span>Consultation card</span><img src="/assets/monogram.svg" alt="" width={26} height={40}/></div>
+    <div className="consult-head"><span>Consultation card</span><svg className="consult-monogram" xmlns="http://www.w3.org/2000/svg" viewBox="360 292 190 292" width="28" height="43" aria-hidden="true" focusable="false"><g fill="#fa2028"><path d="M413 307 428 318Q452 277 479 318L495 307V359L470 376V332Q450 311 438 334V370L413 354Z"/><path d="M365 348 543 454 520 470V548L498 565V456L390 391V532L365 551V458L372 452V371Z"/><path d="M410 429 437 446V541Q452 566 470 540V461L495 477V570L481 560Q452 595 425 560L413 570V448L406 443Z"/><path d="M476 390 543 348 536 372V548L514 535V394L491 409Z"/></g></svg></div>
     <label>Your name<input name="name" autoComplete="name" required placeholder="Name" maxLength={80}/></label>
     <div className="two"><label>Style<select name="style" id="style"><option>Not sure yet</option><option>Black &amp; grey</option><option>Blackwork</option><option>Fine line</option><option>Geometric</option><option>Other / custom</option></select></label><label>Placement<input name="placement" placeholder="e.g. forearm" maxLength={120}/></label></div>
     <label>Approximate size<input name="size" placeholder="e.g. 8 cm" maxLength={80}/></label>

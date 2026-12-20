@@ -18,7 +18,12 @@ const options: HTMLReactParserOptions = {
     if (node.name === "section" && node.attribs["data-project"]) {
       const slug = node.attribs["data-project"], project = projects[slug];
       const info = node.children.find(child => child instanceof Element && (child.attribs.class || "").split(/\s+/).includes("project-info"));
-      if (project?.items.length && info) return <ProjectGallery slug={slug} project={project} kicker={slug === "oni-flame" ? "Project photographs / Select to view" : "Photos & videos / Select to view"}>{domToReact([info] as DOMNode[], options)}</ProjectGallery>;
+      if (project?.items.length && info) return <>
+        <div className="wrap project-back"><a className="btn ghost" href="/works/">← Back to all work</a></div>
+        <ProjectGallery slug={slug} project={project} kicker={slug === "oni-flame" ? "Project photographs / Select to view" : "Photos & videos / Select to view"}>{domToReact([info] as DOMNode[], options)}</ProjectGallery>
+        <RelatedProjects slug={slug}/>
+        <ProjectPreview/>
+      </>;
     }
     if (node.name === "dialog" && node.attribs.id === "mediaFull") return <></>;
     if (node.name === "img" && /^\/media\/(studio|oni-flame-\d+)\.webp$/.test(node.attribs.src || "")) {
@@ -31,8 +36,21 @@ const options: HTMLReactParserOptions = {
     if (node.name === "form" && node.attribs.id === "enquiry") return <Consultation/>;
   }
 };
+// Reuse the approved archive cards rather than duplicating project artwork or labels.
+function RelatedProjects({slug}: {slug:string}) {
+  const cards = [...requirePage("works").main.matchAll(/<article\b[^>]*class="[^"]*project-card[^"]*"[\s\S]*?<\/article>/g)]
+    .map(match=>({html:match[0],slug:match[0].match(/data-slug="([^"]+)"/)?.[1],category:match[0].match(/data-cat="([^"]+)"/)?.[1]}));
+  const current = cards.find(card=>card.slug===slug);
+  const related = cards.filter(card=>card.slug && card.slug!==slug && projects[card.slug]?.items.length)
+    .sort((a,b)=>Number(b.category===current?.category)-Number(a.category===current?.category)).slice(0,4);
+  if (!related.length) return null;
+  return <section className="wrap section related-projects" aria-labelledby="related-title">
+    <div className="secthead"><div><div className="eyebrow">The ink archive</div><h2 className="inline-title" id="related-title">Related <em>projects.</em></h2></div><a className="btn ghost" href="/works/">View all work ↗</a></div>
+    <div className="wall" aria-label="Related projects">{related.map(card=><div className="related-card-slot" key={card.slug}>{parse(card.html,options)}</div>)}</div>
+  </section>;
+}
 export function SitePage({ route }: { route: string }) {
   const page = requirePage(route);
   const content = <><StructuredData route={route}/>{parse(page.before)}<Navigation route={route}/>{parse(page.main, options)}{parse(page.footer)}{parse(page.after, options)}</>;
-  return route === "" || route === "works" ? <PortfolioProvider projects={projects}>{content}</PortfolioProvider> : content;
+  return route === "" || route === "works" || route.startsWith("works/") ? <PortfolioProvider projects={projects}>{content}</PortfolioProvider> : content;
 }

@@ -152,3 +152,37 @@ test("one compatibility bundle loaded",async ({page})=>{
   expect(await page.locator('script[src*="site-bundle.js"]').count()).toBe(1);
   expect(await page.locator('script[src*="/assets/media.js"]').count()).toBe(0);
 });
+
+test("mobile stage respects intrinsic image proportions",async ({page})=>{
+  await page.setViewportSize({width:375,height:660});
+  await page.goto("/works/oni-flame/");
+  const stage=page.locator("#stageContent"),img=stage.locator("img");
+  await expect(img).toBeVisible();
+  await expect.poll(()=>img.evaluate((el:HTMLImageElement)=>el.complete && el.naturalWidth>0)).toBe(true);
+  const rect=await img.boundingBox(),wrapper=await stage.boundingBox();
+  expect(rect).not.toBeNull();expect(wrapper).not.toBeNull();
+  expect(Math.abs(rect!.height-rect!.width)).toBeLessThan(3);
+  expect(Math.abs(wrapper!.height-rect!.height)).toBeLessThan(3);
+  expect(rect!.height).toBeLessThan(375);
+});
+test("project back navigation and related projects exclude current work",async ({page})=>{
+  await page.goto("/works/oni-flame/");
+  await expect(page.locator(".project-back a")).toHaveAttribute("href","/works/");
+  const related=page.locator(".related-projects");
+  await expect(related.locator(".project-card")).toHaveCount(4);
+  await expect(related.locator('[data-slug="oni-flame"]')).toHaveCount(0);
+  await related.locator("button.tile").first().click();
+  await expect(page.locator("#detail")).toBeVisible();
+  await page.locator("#detail .close").click();
+  await page.locator(".project-back a").click();
+  await expect(page).toHaveURL(/\/works\/$/);
+});
+test("phone footer and contact alignment and vector consultation logo",async ({page})=>{
+  await page.setViewportSize({width:425,height:660});await page.goto("/contact/");
+  await expect(page.locator(".footer-grid")).toHaveCSS("text-align","center");
+  await expect(page.locator(".contact-grid .contact-block").first()).toHaveCSS("text-align","center");
+  await expect(page.locator(".contact-grid .contact-block:nth-child(2) p")).toHaveCSS("font-weight","700");
+  await expect(page.locator(".consult-monogram")).toBeVisible();
+  const bottom=await page.locator(".footer-bottom").boundingBox(),top=await page.locator(".footer-bottom a").boundingBox();
+  expect(bottom!.x+bottom!.width-(top!.x+top!.width)).toBeLessThan(35);
+});
