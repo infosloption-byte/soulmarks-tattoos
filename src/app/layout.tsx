@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   icons: { icon: [16, 32, 48].map(size => ({ url: "/favicon-" + size + "x" + size + ".png?v=034", sizes: size + "x" + size, type: "image/png" })) },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#111111" };
-const preloader = "if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var r=document.documentElement;r.classList.add('loading');var finish=function(){r.classList.remove('loading')};document.addEventListener('DOMContentLoaded',function(){requestAnimationFrame(finish)},{once:true});setTimeout(finish,450)}";
+const preloader = "(()=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var r=document.documentElement;r.classList.add('loading');var finish=function(){r.classList.remove('loading')};document.addEventListener('DOMContentLoaded',function(){requestAnimationFrame(finish)},{once:true});setTimeout(finish,450)}})()";
 export default function RootLayout({ children }: { children: ReactNode }) {
   return <html lang="en-NZ" suppressHydrationWarning>
     <head>

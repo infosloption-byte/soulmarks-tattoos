@@ -73,3 +73,6 @@ The existing collapsed menu now occupies the entire dynamic viewport, with the b
 
 ## v0.6.0 — final production optimization
 Production security headers and compatible CSP; one-hour revalidating cache for mutable assets/media; branded 404 and error recovery; Node HTTP release smoke suite and additional Playwright regression coverage; maintenance and rollback guide in docs/production-release.md. Existing static source and compatibility runtime remain required and approved layouts are unchanged. Review the actual verification evidence and outstanding external checks before claiming full compliance.
+
+### v0.6.0 browser correction
+Isolate the inline loading script and generated compatibility runtime in separate closures to eliminate a browser global identifier collision. Version the regenerated bundle to bypass cached copies. No visual changes.

@@ -20,3 +20,6 @@ Last accepted production commit: 727707714734aed8907f5d34a972895dbd3c8a94, deplo
 
 ## External follow-up
 Google Search Console owner verification and sitemap submission, exact address/hours confirmation, actual indexing and AI answer inclusion, platform social sharing checks, independent schema validation, field performance and accessibility evaluation. None are guaranteed by successful HTTP tests.
+
+## Browser correction
+The preloader and deferred compatibility runtime are scoped independently; the generated bundle uses cache version 0601. This prevents global identifier collisions and preserves scroll progress, reveal effects and media fallback.

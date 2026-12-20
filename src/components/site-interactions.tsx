@@ -20,7 +20,7 @@ export function SiteInteractions() {
       }, { once: true });
       document.body.appendChild(script);
     }
-    append("/assets/site-bundle.js?v=055", () => {
+    append("/assets/site-bundle.js?v=0601", () => {
       document.documentElement.dataset.soulmarksReady = "true";
       if (document.readyState === "complete") document.documentElement.classList.remove("loading");
     });

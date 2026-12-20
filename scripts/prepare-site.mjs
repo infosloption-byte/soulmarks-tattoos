@@ -55,4 +55,4 @@ writeFileSync(join(root, "src", "generated", "media.json"), JSON.stringify(JSON.
 
 // One deferred compatibility request, not a serial media-manifest/runtime waterfall.
 const runtimeSource = readFileSync(join(root,"assets","site-runtime.js"),"utf8");
-writeFileSync(join(publicDir,"assets","site-bundle.js"),mediaSource+"\n;\n"+runtimeSource);
+writeFileSync(join(publicDir,"assets","site-bundle.js"),mediaSource+"\n;\n(()=>{\n"+runtimeSource+"\n})();\n");
