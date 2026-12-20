@@ -200,3 +200,15 @@
 .modernContent{padding:clamp(12px,2vw,28px);max-width:1800px;margin:auto;min-width:0}
 .modernContent section{scroll-margin-top:16px}
 @media(max-width:760px){.modernShell,.modernShell[data-collapsed="true"]{display:flex;flex-direction:column}.modernSidebar{display:none;position:static;min-height:0;border-right:0;border-bottom:1px solid #393333}.modernShell[data-mobile="true"] .modernSidebar{display:flex;order:1}.modernMain{order:0}.modernShell[data-mobile="true"] .modernMain{display:contents}.modernShell[data-mobile="true"] .modernToolbar{order:0}.modernShell[data-mobile="true"] .modernContent{order:2;width:100%}.modernShell[data-collapsed="true"] .navLabel,.modernShell[data-collapsed="true"] .navGroup{display:initial}.desktopToggle{display:none}.mobileToggle{display:inline-block}}
+
+.modernShell,.modernShell[data-collapsed="true"]{height:100dvh;min-height:0;overflow:hidden}
+.modernSidebar{position:static;align-self:stretch;min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
+.modernSidebar>*{flex-shrink:0}
+.modernMain{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.modernToolbar{flex-shrink:0}
+.contentScroll{flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.adminLoading{height:100dvh;display:grid;place-content:center;justify-items:center;gap:16px;background:#181616;color:#d0b28d}
+.loadingRing{width:36px;height:36px;border:3px solid #493e3b;border-top-color:#d0b28d;border-radius:50%;animation:adminSpin .8s linear infinite}
+@keyframes adminSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.loadingRing{animation:none}.modernShell{transition:none}}
+@media(max-width:760px){.modernShell[data-mobile="true"] .modernMain{display:flex;flex:1;min-height:0}.modernShell .modernMain{flex:1;min-height:0}.modernShell[data-mobile="true"] .modernSidebar{position:fixed;z-index:30;top:63px;left:0;bottom:0;width:min(280px,85vw);max-height:calc(100dvh - 63px);box-shadow:12px 0 30px #0008}.modernShell[data-mobile="true"] .modernContent{width:auto}}
