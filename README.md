@@ -76,3 +76,7 @@ Production security headers and compatible CSP; one-hour revalidating cache for 
 
 ### v0.6.0 browser correction
 Isolate the inline loading script and generated compatibility runtime in separate closures to eliminate a browser global identifier collision. Version the regenerated bundle to bypass cached copies. No visual changes.
+
+## v0.6.1
+
+The homepage now serves the optimized landscape studio film with a deferred MP4, poster and caption track. This release preserves the linked developer credit and fixes the booking redirect, duplicate project preview dialog, and accessibility issues found during verification. See [the production release guide](docs/production-release.md) for the audit results and rollback point.
