@@ -3,6 +3,7 @@ import parse, { domToReact, Element, type DOMNode, type HTMLReactParserOptions }
 import { StructuredData } from "@/components/structured-data";
 import { requirePage } from "@/lib/site-content";
 import { Navigation } from "@/components/navigation";
+import { SiteFooter } from "@/components/site-footer";
 import { Consultation } from "@/components/consultation";
 import { PortfolioProvider, PortfolioFilters, PortfolioCard, ProjectPreview } from "@/components/portfolio";
 import { ProjectGallery } from "@/components/project-gallery";
@@ -52,6 +53,6 @@ function RelatedProjects({slug}: {slug:string}) {
 }
 export function SitePage({ route }: { route: string }) {
   const page = requirePage(route);
-  const content = <><StructuredData route={route}/>{parse(page.before)}<Navigation route={route}/>{parse(page.main, options)}{parse(page.footer)}{parse(page.after, options)}</>;
+  const content = <><StructuredData route={route}/>{parse(page.before)}<Navigation route={route}/>{parse(page.main, options)}<SiteFooter markup={page.footer}/>{parse(page.after, options)}</>;
   return route === "" || route === "works" || route.startsWith("works/") ? <PortfolioProvider projects={projects}>{content}</PortfolioProvider> : content;
 }
