@@ -1,8 +1,6 @@
-import { canonicalURL, getProjectInfo, portfolioOrder, seoFor, siteInfo, studioImage } from "@/lib/seo";
+import { canonicalURL, seoFor, siteInfo, studioImage } from "@/lib/seo";
 import { requirePage } from "@/lib/site-content";
-import media from "@/generated/media.json";
-import type { ProjectCollection } from "@/types/media";
-const projects = media.projects as ProjectCollection;
+import { categories, type PublicProject } from "@/lib/portfolio/model";
 const businessId = siteInfo.origin + "/#studio";
 const siteId = siteInfo.origin + "/#website";
 const absolute = (src:string) => new URL(src, siteInfo.origin).href;
@@ -14,9 +12,12 @@ const studio = {
   contactPoint: { "@type": "ContactPoint", contactType: "tattoo enquiries via WhatsApp", telephone: siteInfo.whatsappNumber, url: siteInfo.whatsapp },
 };
 const website = { "@type": "WebSite", "@id":siteId, name:siteInfo.name, url:canonicalURL(""), inLanguage:"en-NZ", publisher:{"@id":businessId} };
-export function StructuredData({route}:{route:string}) {
-  const seo = seoFor(route, requirePage(route)), url = canonicalURL(route), pageId = url + "#webpage";
-  const project = route.startsWith("works/") ? getProjectInfo(route.slice(6)) : undefined;
+export function StructuredData({ route, portfolio }: { route: string; portfolio: PublicProject[] }) {
+  const project = route.startsWith("works/") ? portfolio.find(item=>item.slug===route.slice(6)) : undefined;
+  const seo = project && !project.original
+    ? { title: project.title + " | " + siteInfo.name, label: project.title, description: project.description }
+    : seoFor(route, requirePage(route));
+  const url = canonicalURL(route), pageId = url + "#webpage";
   const crumb = route ? {
     "@type": "BreadcrumbList", "@id": url + "#breadcrumb",
     itemListElement: [
@@ -36,20 +37,19 @@ export function StructuredData({route}:{route:string}) {
   if (crumb) graph.push(crumb);
   if (route === "works") graph.push({
     "@type":"ItemList", "@id":url+"#portfolio", name:"Soulmarks tattoo portfolio",
-    itemListElement:portfolioOrder.map((slug,i)=>({ "@type":"ListItem",position:i+1,name:getProjectInfo(slug)?.name,url:canonicalURL("works/"+slug) })),
+    itemListElement:portfolio.map((item,i)=>({ "@type":"ListItem",position:i+1,name:item.title,url:canonicalURL("works/"+item.slug) })),
   });
   if (project) {
-    const collection = projects[route.slice(6)];
-    const images = collection?.items.filter(item=>item.type==="image" && item.src).map(item=>({
+    const images = project.media.filter(item=>item.type==="image" && item.src).map(item=>({
       "@type":"ImageObject",contentUrl:absolute(item.src!),caption:item.caption,
       ...(item.width&&item.height?{width:item.width,height:item.height}:{}),
     })) || [];
     graph.push({
-      "@type":"CreativeWork","@id":url+"#project",url,name:project.name,description:project.description,
-      genre:project.genre, inLanguage:"en-NZ", publisher:{"@id":businessId}, mainEntityOfPage:{"@id":pageId}, image:images,
+      "@type":"CreativeWork","@id":url+"#project",url,name:project.title,description:project.description,
+      genre:categories[project.category], inLanguage:"en-NZ", publisher:{"@id":businessId}, mainEntityOfPage:{"@id":pageId}, image:images,
     });
   }
-  // Only trusted, source-controlled content is serialized; escape HTML delimiters.
+  // Escape HTML delimiters in CMS content before embedding JSON-LD.
   const json = JSON.stringify({"@context":"https://schema.org","@graph":graph}).replace(/</g,"\\u003c");
   return <script type="application/ld+json" dangerouslySetInnerHTML={{__html:json}}/>;
 }

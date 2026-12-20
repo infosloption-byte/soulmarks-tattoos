@@ -28,12 +28,13 @@ export function PortfolioProvider({ children, projects }: { children: ReactNode;
   return <Context.Provider value={{ category, setCategory, selected, open, close, projects }}>{children}</Context.Provider>;
 }
 const filters = [["all","All work"],["blackgrey","Black & grey"],["blackwork","Blackwork"],["fine","Fine line"],["geometry","Geometric"]] as const;
-export function PortfolioFilters() {
+export function PortfolioFilters({ includeOther = false }: { includeOther?: boolean }) {
   const { category, setCategory, projects } = usePortfolio();
+  const options = includeOther ? [...filters, ["other", "Other / custom"] as const] : filters;
   const count = category === "all" ? Object.keys(projects).length : undefined;
   return <div className="filters" role="group" aria-label="Filter tattoo projects">
-    {filters.map(([value,label]) => <button key={value} type="button" data-filter={value} aria-pressed={category === value} onClick={() => setCategory(value)}>{label}</button>)}
-    <span className="a11y-status" role="status" aria-live="polite">{category === "all" ? "Showing all "+count+" projects" : "Showing "+(filters.find(([value])=>value===category)?.[1] || category)+" projects"}</span>
+    {options.map(([value,label]) => <button key={value} type="button" data-filter={value} aria-pressed={category === value} onClick={() => setCategory(value)}>{label}</button>)}
+    <span className="a11y-status" role="status" aria-live="polite">{category === "all" ? "Showing all "+count+" projects" : "Showing "+(options.find(([value])=>value===category)?.[1] || category)+" projects"}</span>
   </div>;
 }
 export function PortfolioCard({ className, category, children }: { className: string; category: string; children: ReactNode }) {
