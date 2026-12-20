@@ -394,3 +394,17 @@ main:has(>.project-layout)>.mini-cta{margin-top:0;padding-top:clamp(36px,5vw,65p
     justify-content: center;
   }
 }
+
+.aftercare-section,
+.contact-grid:has(+ #site-data) {
+  padding-bottom: clamp(24px, 2.3vw, 42px);
+}
+
+.aftercare-section + .faq-section,
+.contact-grid + #site-data {
+  padding-top: clamp(28px, 2.7vw, 48px);
+}
+
+.contact-grid + #site-data {
+  padding-bottom: clamp(36px, 4vw, 64px);
+}

@@ -9,7 +9,7 @@ const unconfirmed = ["Exact street address", "Opening hours", "Prices and deposi
 export const enquiry = {
   page: canonicalURL("contact") + "#book",
   channels: [{ name: "WhatsApp", url: siteInfo.whatsapp, number: siteInfo.whatsappNumber }, { name: "Instagram", url: siteInfo.instagram }],
-  formFields: ["Your name", "Email or phone (optional)", "Style", "Placement", "Approximate size", "Your idea"],
+  formFields: ["Your name", "Phone number (optional)", "Email (optional)", "Style", "Placement", "Approximate size", "Your idea"],
   requiredFields: ["Your name", "Your idea"],
   styleChoices: ["Not sure yet", ...tattooTypes.map(([, label]) => label), "Other / custom"],
   submitsToServer: true,

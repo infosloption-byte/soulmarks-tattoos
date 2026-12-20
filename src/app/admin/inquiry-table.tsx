@@ -1,10 +1,14 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { inquiryStatuses, studioTimeZone, type Inquiry, type InquiryStatus } from "@/lib/insights/model";
+import { inquiryStatuses, isPhoneNumber, studioTimeZone, type Inquiry, type InquiryStatus } from "@/lib/insights/model";
 import styles from "./admin.module.css";
 
 const date = new Intl.DateTimeFormat("en-NZ", { dateStyle: "medium", timeStyle: "short", timeZone: studioTimeZone });
+
+function inquiryPhone(inquiry: Inquiry) {
+  return inquiry.phone || (isPhoneNumber(inquiry.contact) ? inquiry.contact : "");
+}
 
 export default function InquiryTable({ inquiries, empty, changeStatus }: {
   inquiries: Inquiry[];
@@ -43,9 +47,10 @@ export default function InquiryTable({ inquiries, empty, changeStatus }: {
   return <>
     {inquiries.length ? <div className={styles.tableScroll}>
       <table>
-        <thead><tr>{["Customer", "Tattoo style", "Submitted", "Status", "Actions"].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+        <thead><tr>{["Customer", "Phone number", "Tattoo style", "Submitted", "Status", "Actions"].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
         <tbody>{inquiries.map(inquiry => <tr key={inquiry.id}>
           <td><strong>{inquiry.name}</strong></td>
+          <td>{inquiryPhone(inquiry) || "—"}</td>
           <td>{inquiry.style}</td>
           <td><time dateTime={inquiry.created_at}>{date.format(new Date(inquiry.created_at))}</time></td>
           <td><span className={styles.inquiryStatus} data-status={inquiry.status}>{inquiryStatuses[inquiry.status]}</span></td>
@@ -62,7 +67,8 @@ export default function InquiryTable({ inquiries, empty, changeStatus }: {
       <dl className={styles.inquiryDetails}>
         <div><dt>Submitted (Auckland)</dt><dd>{date.format(new Date(active.created_at))}</dd></div>
         <div><dt>Source</dt><dd>{active.source_path === "/" ? "Homepage" : "Contact page"}</dd></div>
-        <div><dt>Email or phone</dt><dd>{active.contact || "Not provided"}</dd></div>
+        <div><dt>Phone number</dt><dd>{inquiryPhone(active) || "Not provided"}</dd></div>
+        <div><dt>Email or other contact</dt><dd>{active.contact && active.contact !== inquiryPhone(active) ? active.contact : "Not provided"}</dd></div>
         <div><dt>Tattoo style</dt><dd>{active.style}</dd></div>
         <div><dt>Placement</dt><dd>{active.placement || "To discuss"}</dd></div>
         <div><dt>Approximate size</dt><dd>{active.size || "To discuss"}</dd></div>

@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { intakeClient, readSubmission } from "@/lib/insights/intake";
-import { uuidPattern } from "@/lib/insights/model";
+import { isPhoneNumber, uuidPattern } from "@/lib/insights/model";
 import { tattooTypes } from "@/lib/portfolio/tattoo-types";
 
 const fields = { name: 80, contact: 120, style: 60, placement: 120, size: 80, idea: 1000 };
@@ -23,6 +23,10 @@ export async function POST(request: Request) {
   if (!details.name || !details.idea || !styles.has(details.style)) {
     return Response.json({ error: "Enter your name and describe your tattoo idea." }, { status: 400 });
   }
+  const phone = input.phone === undefined ? "" : typeof input.phone === "string" ? input.phone.trim() : null;
+  if (phone === null || (phone !== "" && !isPhoneNumber(phone))) {
+    return Response.json({ error: "Enter a phone number with 7 to 15 digits, or leave it blank." }, { status: 400 });
+  }
   const intake = intakeClient();
   if (!intake) return Response.json({ error: "The studio inbox is unavailable. Try again shortly." }, { status: 503 });
 
@@ -30,7 +34,7 @@ export async function POST(request: Request) {
   const hour = Math.floor(Date.now() / 3_600_000);
   const rate_key = createHmac("sha256", intake.key).update(`inquiry:${hour}:${address}`).digest("hex");
   const { error } = await intake.client.from("soulmarks_inquiries")
-    .insert({ ...details, id: input.id, source_path: input.source_path, rate_key });
+    .insert({ ...details, phone, id: input.id, source_path: input.source_path, rate_key });
   if (error?.code === "PT429") {
     return Response.json({ error: "Too many requests. Please try again in a few minutes." }, { status: 429 });
   }

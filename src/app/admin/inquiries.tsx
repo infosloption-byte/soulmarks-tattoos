@@ -31,7 +31,7 @@ export default async function Inquiries({ client, search, filter, page }: {
   const status = Object.hasOwn(inquiryStatuses, filter) ? filter : "";
   const name = search.trim().slice(0, 80);
   let query = client.from("soulmarks_inquiries")
-    .select("id,created_at,name,contact,style,placement,size,idea,source_path,status", { count: "exact" })
+    .select("id,created_at,name,contact,phone,style,placement,size,idea,source_path,status", { count: "exact" })
     .order("created_at", { ascending: false }).order("id");
   if (status) query = query.eq("status", status);
   if (name) query = query.ilike("name", "%" + name.replace(/[\\%_]/g, "\\$&") + "%");
