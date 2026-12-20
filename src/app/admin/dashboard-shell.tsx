@@ -1,5 +1,7 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useState, useEffect, type ReactNode } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import styles from "./admin.module.css";
 
 const items = [
@@ -14,10 +16,13 @@ const items = [
 export default function DashboardShell({children,logout}:{children:ReactNode;logout:ReactNode}){
 const [collapsed,setCollapsed]=useState(false);
 const [mobile,setMobile]=useState(false);
-const [active,setActive]=useState("overview");
+const pathname=usePathname();
+const active=pathname.split("/").filter(Boolean)[1] || "overview";
+useEffect(()=>{setCollapsed(window.localStorage.getItem("soulmarks-sidebar")==="true")},[]);
+function toggleSidebar(){const next=!collapsed;setCollapsed(next);window.localStorage.setItem("soulmarks-sidebar",String(next));}
 return <main id="admin-content" className={styles.modernShell} data-collapsed={collapsed} data-mobile={mobile}>
 <aside className={styles.modernSidebar}><div className={styles.sidebarBrand}><span className={styles.brandMark}>S</span><span className={styles.navLabel}>SOULMARKS</span></div>
-<nav aria-label="Admin navigation">{items.map(([id,label,path],i)=><div key={id}>{(i===0||i===5)&&<small className={styles.navGroup}>{i===0?"WORKSPACE":"ACCOUNT"}</small>}<a href={"#"+id} title={label} aria-label={label} aria-current={active===id?"location":undefined} onClick={()=>{setActive(id);setMobile(false)}}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path}/></svg><span className={styles.navLabel}>{label}</span></a></div>)}</nav>
+<nav aria-label="Admin navigation">{items.map(([id,label,path],i)=><div key={id}>{(i===0||i===5)&&<small className={styles.navGroup}>{i===0?"WORKSPACE":"ACCOUNT"}</small>}<Link href={id==="overview"?"/admin/":"/admin/"+id+"/"} title={label} aria-label={label} aria-current={active===id?"location":undefined} onClick={()=>setMobile(false)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path}/></svg><span className={styles.navLabel}>{label}</span></Link></div>)}</nav>
 <div className={styles.sidebarBottom}><a href="/" title="View website" aria-label="View website">↗ <span className={styles.navLabel}>View website</span></a>{logout}</div></aside>
-<div className={styles.modernMain}><div className={styles.modernToolbar}><button type="button" className={styles.desktopToggle} onClick={()=>setCollapsed(v=>!v)} aria-label={collapsed?"Expand sidebar":"Minimize sidebar"} aria-expanded={!collapsed}>☰</button><button type="button" className={styles.mobileToggle} onClick={()=>setMobile(v=>!v)} aria-label="Toggle navigation" aria-expanded={mobile}>☰</button><span>Studio workspace</span><span className={styles.toolbarAccount}>Admin</span></div>{children}</div></main>
+<div className={styles.modernMain}><div className={styles.modernToolbar}><button type="button" className={styles.desktopToggle} onClick={toggleSidebar} aria-label={collapsed?"Expand sidebar":"Minimize sidebar"} aria-expanded={!collapsed}>☰</button><button type="button" className={styles.mobileToggle} onClick={()=>setMobile(v=>!v)} aria-label="Toggle navigation" aria-expanded={mobile}>☰</button><span>Studio workspace</span><span className={styles.toolbarAccount}>Admin</span></div>{children}</div></main>
 }
