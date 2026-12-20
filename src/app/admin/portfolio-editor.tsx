@@ -49,7 +49,7 @@ async function save(form: FormData): Promise<SaveResult> {
     }
     return { error: "The project draft could not be created. Refresh and try again." };
   }
-  if (!slugField || !["save", "archive", "publish"].includes(intent)) return { error: "Invalid project action." };
+  if (!slugField || !["save", "save-and-publish", "archive", "publish"].includes(intent)) return { error: "Invalid project action." };
   const { data: existing, error: readError } = await client.from("soulmarks_portfolio")
     .select("revision,draft,live").eq("slug", slugField).maybeSingle();
   const revision = field(form, "revision");
@@ -81,6 +81,10 @@ async function save(form: FormData): Promise<SaveResult> {
   }
   const previous = (current.media ?? []) as PortfolioItem[];
   const media = previous.filter((_, index) => !removed.includes(index));
+  const publishing = intent === "save-and-publish";
+  if (publishing && !media.length && !uploaded.length) {
+    return { error: "Add at least one photo or video before publishing." };
+  }
   if (media.length + uploaded.length > 24) return { error: "A project can hold up to 24 photos and videos." };
   for (const file of uploaded) {
     const path = mediaPath(slugField, file);
@@ -104,10 +108,11 @@ async function save(form: FormData): Promise<SaveResult> {
   const draft = { ...current, ...initial, real: current.real ?? true, concept: current.concept ?? null,
     description: current.description && current.description !== generatedDescription ? current.description : initial.description,
     media, coverIndex, order: current.order ?? 100 };
-  const { data, error } = await client.from("soulmarks_portfolio").update({ draft, revision: existing.revision + 1 })
+  const { data, error } = await client.from("soulmarks_portfolio")
+    .update({ draft, ...(publishing ? { live: draft } : {}), revision: existing.revision + 1 })
     .eq("slug", slugField).eq("revision", existing.revision).select("slug").maybeSingle();
   if (error || !data) return { error: "The draft could not be saved. Reopen the project before continuing." };
-  refreshPortfolio(slugField, false);
+  refreshPortfolio(slugField, publishing);
   return { slug: slugField };
 }
 

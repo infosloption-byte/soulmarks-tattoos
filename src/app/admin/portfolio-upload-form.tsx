@@ -47,14 +47,14 @@ async function directUpload(slug: string, file: File, onProgress: (percent: numb
   return permit.file;
 }
 
-export function ProjectForm({ project, types, initialTags, previews, save, onBusy, onSaved }: {
+export function ProjectForm({ project, types, initialTags, previews, save, onBusy, onClose }: {
   project: Project;
   types: string[];
   initialTags: string[];
   previews: Record<string,string>;
   save: (form: FormData) => Promise<SaveResult>;
   onBusy: (value: boolean) => void;
-  onSaved: () => void;
+  onClose: () => void;
 }) {
   const [title, setTitle] = useState(String(project.draft.name ?? ""));
   const [tags, setTags] = useState(initialTags);
@@ -71,6 +71,11 @@ export function ProjectForm({ project, types, initialTags, previews, save, onBus
   const previewUrls = useRef(new Set<string>());
   const uploadHelp = useId();
   const current = (project.draft.media ?? []) as PortfolioItem[];
+  const editing = Boolean(project.slug);
+  const mediaCount = current.length - removed.length + queue.length;
+  const changed = title.trim() !== String(project.draft.name ?? "").trim() ||
+    tags.length !== initialTags.length || tags.some(tag => !initialTags.includes(tag)) ||
+    removed.length > 0 || queue.length > 0;
 
   useEffect(() => {
     const urls = previewUrls.current;
@@ -111,12 +116,17 @@ export function ProjectForm({ project, types, initialTags, previews, save, onBus
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || (editing && !changed)) return;
+    const publishing = editing || (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "publish";
     if (!title.trim() || !tags.length) {
       setError("Enter a title and select at least one tattoo type.");
       return;
     }
-    if (current.length - removed.length + queue.length > 24) {
+    if (publishing && !mediaCount) {
+      setError("Add at least one photo or video before publishing.");
+      return;
+    }
+    if (mediaCount > 24) {
       setError("A project can hold up to 24 photos and videos.");
       return;
     }
@@ -155,15 +165,15 @@ export function ProjectForm({ project, types, initialTags, previews, save, onBus
         uploaded.push(stored);
       }
       activeFile = "";
-      setProgress("Saving project…");
-      fields.set("intent", "save");
+      setProgress(publishing ? "Publishing project…" : "Saving draft…");
+      fields.set("intent", publishing ? "save-and-publish" : "save");
       fields.set("slug", currentIdentity.slug);
       fields.set("revision", String(currentIdentity.revision));
       fields.set("removed", JSON.stringify(removed));
       fields.set("uploaded", JSON.stringify(uploaded));
       const result = await save(fields);
       if (result.error) throw new Error(result.error);
-      onSaved();
+      onClose();
     } catch (cause) {
       setError((activeFile ? activeFile + " · " : "") + (cause instanceof Error ? cause.message : "The project could not be saved."));
     } finally {
@@ -185,17 +195,6 @@ export function ProjectForm({ project, types, initialTags, previews, save, onBus
       </fieldset>
       <fieldset disabled={pending}>
         <legend>Photos and videos</legend>
-        {current.map((item, index) => {
-          const url = item.path ? previews[item.path] : item.src;
-          const marked = removed.includes(index);
-          return <div key={item.src ?? index} className={styles.mediaRow}>
-            {item.type === "image" && url && <img src={url} width={112} height={76} alt={item.alt || ""} style={{objectFit:"cover"}}/>}
-            {item.type === "video" && url && <video src={url} controls playsInline preload="none" aria-label={item.alt || "Project video"}/>}
-            <span>{item.type === "video" ? "Video" : "Photo"} {index + 1}{marked ? " · marked for removal" : ""}</span>
-            <button type="button" className={styles.secondary} aria-label={(marked ? "Undo removal of " : "Remove ") + (item.type === "video" ? "video " : "photo ") + (index + 1)}
-              onClick={() => setRemoved(old => marked ? old.filter(value => value !== index) : [...old,index])}>{marked ? "Undo" : "Remove"}</button>
-          </div>;
-        })}
         <div
           className={styles.uploadDropZone}
           data-dragging={dragging}
@@ -236,7 +235,29 @@ export function ProjectForm({ project, types, initialTags, previews, save, onBus
           </button>
           <small id={uploadHelp}>JPG, PNG or WebP up to 12 MB. MP4 or WebM up to 50 MB.</small>
         </div>
-        {queue.length > 0 && <ul className={styles.uploadQueue} aria-label="Selected files">
+        {(current.length > 0 || queue.length > 0) && <ul className={styles.uploadQueue} aria-label="Project files">
+          {current.map((item, index) => {
+            const url = item.path ? previews[item.path] : item.src;
+            const marked = removed.includes(index);
+            const name = (item.type === "video" ? "Video" : item.type === "concept" ? "Design" : "Photo") + " " + (index + 1);
+            return <li key={item.src ?? index} className={styles.uploadCard} data-removed={marked}>
+              <div className={styles.uploadThumbnail}>
+                {item.type === "image" && url && <img src={url} alt={item.alt ?? ""}/>}
+                {item.type === "video" && url && <>
+                  <video src={url + "#t=0.1"} poster={item.poster} preload="metadata" muted playsInline aria-hidden="true"/>
+                  <span aria-hidden="true">▶</span>
+                </>}
+                <button type="button" className={styles.uploadRemove} aria-label={(marked ? "Undo removal of " : "Remove ") + name.toLowerCase()}
+                  onClick={() => setRemoved(old => marked ? old.filter(value => value !== index) : [...old, index])}>
+                  <span aria-hidden="true">{marked ? "↶" : "×"}</span>
+                </button>
+              </div>
+              <div className={styles.uploadFileInfo}>
+                <strong>{name}</strong>
+                <small>{marked ? "Marked for removal" : "Existing file"}</small>
+              </div>
+            </li>;
+          })}
           {queue.map(item => {
             const active = transfer?.id === item.id ? transfer : null;
             const status = item.stored ? "Uploaded" : active && !pending ? "Upload failed" : "Ready to upload";
@@ -245,6 +266,8 @@ export function ProjectForm({ project, types, initialTags, previews, save, onBus
                 {item.kind === "video"
                   ? <><video src={item.preview + "#t=0.1"} preload="metadata" muted playsInline aria-hidden="true"/><span aria-hidden="true">▶</span></>
                   : <img src={item.preview} alt=""/>}
+                <button type="button" className={styles.uploadRemove} aria-label={"Remove " + item.file.name}
+                  onClick={() => removeFile(item)}><span aria-hidden="true">×</span></button>
               </div>
               <div className={styles.uploadFileInfo}>
                 <strong title={item.file.name}>{item.file.name}</strong>
@@ -252,16 +275,19 @@ export function ProjectForm({ project, types, initialTags, previews, save, onBus
                   <small>{active.percent === 100 ? "Finishing upload…" : `Uploading · ${active.percent}%`}</small>
                   <progress value={active.percent} max={100} aria-label={"Upload progress for " + item.file.name}/>
                 </> : <small data-uploaded={Boolean(item.stored)}>{status}</small>}
+                {item.stored && <progress value={100} max={100} aria-label={"Upload complete for " + item.file.name}/>}
               </div>
-              <button type="button" className={styles.uploadRemove} aria-label={"Remove " + item.file.name}
-                onClick={() => removeFile(item)}>×</button>
             </li>;
           })}
         </ul>}
       </fieldset>
       {progress && <p role="status">{progress}</p>}
       {error && <p role="alert" className={styles.error}>{error}</p>}
-      <button type="submit" className={styles.primary} disabled={pending}>{pending ? "Saving…" : "Save project"}</button>
+      <div className={styles.projectDialogActions}>
+        <button type="button" className={styles.secondary} onClick={onClose} disabled={pending}>Cancel</button>
+        {!editing && <button type="submit" value="draft" className={styles.secondary} disabled={pending}>Save as Draft</button>}
+        {(!editing || changed) && <button type="submit" value="publish" className={styles.primary} disabled={pending}>Publish</button>}
+      </div>
     </form>
   );
 }
