@@ -69,3 +69,7 @@ The collapsed navigation uses bold Inter at 18–24px, with active route text an
 
 ### v0.5.6 revision 4
 The existing collapsed menu now occupies the entire dynamic viewport, with the brand and a persistent Close control at the top. Links retain the approved bold typography and active red style. The menu scrolls independently, locks page scrolling, cycles keyboard focus within navigation, closes via Escape or selecting a link, and preserves desktop navigation at widths above 1200px.
+
+
+## v0.6.0 — final production optimization
+Production security headers and compatible CSP; one-hour revalidating cache for mutable assets/media; branded 404 and error recovery; Node HTTP release smoke suite and additional Playwright regression coverage; maintenance and rollback guide in docs/production-release.md. Existing static source and compatibility runtime remain required and approved layouts are unchanged. Review the actual verification evidence and outstanding external checks before claiming full compliance.

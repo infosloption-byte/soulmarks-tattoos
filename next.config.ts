@@ -1,8 +1,35 @@
 import type { NextConfig } from "next";
+// Static Next.js hydration and existing inline style attributes require inline support.
+// Avoid unsafe-eval in production. Preview uses report-only to preserve Vercel tooling.
+const production = process.env.VERCEL_ENV === "production" || (!process.env.VERCEL_ENV && process.env.NODE_ENV === "production");
+const csp = [
+  "default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com data:", "img-src 'self' data: blob:",
+  "media-src 'self' blob: data:", "connect-src 'self'", "object-src 'none'",
+  "base-uri 'self'", "frame-ancestors 'none'", "form-action 'self'", "frame-src 'none'",
+  "worker-src 'self' blob:", "manifest-src 'self'",
+].join("; ");
 const config: NextConfig = {
   trailingSlash: true,
   poweredByHeader: false,
   images: { qualities: [75, 85], formats: ["image/webp"] },
+  async headers() {
+    const security = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+      ...(production ? [{ key: "X-Frame-Options", value: "DENY" }, { key: "Content-Security-Policy", value: csp }] :
+        [{ key: "Content-Security-Policy-Report-Only", value: csp }]),
+    ];
+    // These paths are mutable; avoid immutable caching. HTML and SEO resources
+    // keep Next.js/Vercel revalidation. Hashed Next assets keep framework defaults.
+    const assetCache = [{ key: "Cache-Control", value: "public, max-age=3600, must-revalidate" }];
+    return [
+      { source: "/:path*", headers: security },
+      { source: "/assets/:path*", headers: assetCache },
+      { source: "/media/:path*", headers: assetCache },
+    ];
+  },
   async redirects() {
     return [
       { source: "/index.html", destination: "/", permanent: true },

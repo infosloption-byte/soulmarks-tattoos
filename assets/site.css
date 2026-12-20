@@ -374,3 +374,11 @@ main:has(>.project-layout)>.mini-cta{margin-top:0;padding-top:clamp(36px,5vw,65p
 @media(max-width:480px){
  .top.menu-expanded>.nav{grid-template-rows:68px minmax(0,1fr);column-gap:8px}
 }
+
+/* v0.6.0 — branded recovery pages only; approved site layouts are untouched. */
+.release-error{display:grid;align-content:center;justify-items:center;text-align:center;min-height:65vh;min-height:65dvh;gap:20px;padding-block:60px}
+.release-error .eyebrow{justify-content:center}
+.release-error h1{font:clamp(44px,8vw,92px)/1.04 var(--cond);text-transform:uppercase;max-width:100%;overflow-wrap:anywhere;margin:0}
+.release-error p{max-width:520px;color:var(--muted);line-height:1.7;margin:0}
+.release-error .actions{justify-content:center;margin-top:12px}
+.release-error .error-logo{width:76px;height:76px;object-fit:contain}

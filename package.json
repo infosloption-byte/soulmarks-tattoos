@@ -1,6 +1,6 @@
 {
   "name": "soulmarks-tattoos",
-  "version": "0.5.6",
+  "version": "0.6.0",
   "private": true,
   "scripts": {
     "prepare": "node scripts/prepare-site.mjs",
@@ -11,7 +11,9 @@
     "start": "next start",
     "pretypecheck": "node scripts/prepare-site.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:release": "node scripts/verify-release.mjs",
+    "audit:dependencies": "npm audit --audit-level=high"
   },
   "dependencies": {
     "next": "16.5.3",

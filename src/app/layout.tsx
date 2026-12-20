@@ -16,7 +16,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Pirata+One&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Inter:wght@400;600;700&amp;display=swap" />
-      <link rel="stylesheet" href="/assets/site.css?v=0564" />
+      <link rel="stylesheet" href="/assets/site.css?v=0600" />
       <script dangerouslySetInnerHTML={{ __html: preloader }} />
     </head>
     <body id="top">{children}<SiteInteractions /></body>

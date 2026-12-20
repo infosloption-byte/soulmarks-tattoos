@@ -246,3 +246,15 @@ test("collapsed menu fills viewport and closes with focus restored",async ({page
     await expect(toggle).toHaveAttribute("aria-expanded","false");
   }
 });
+
+test("branded missing pages return 404 with recovery links",async ({page})=>{
+  for(const route of ["/soulmarks-missing-page/","/works/soulmarks-missing-project/"]){
+    const response=await page.goto(route);
+    expect(response?.status()).toBe(404);
+    await expect(page.locator("main h1")).toContainText("Lost the");
+    await expect(page.getByRole("link",{name:"Back home ↗"})).toBeVisible();
+    await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content",/noindex/);
+  }
+  await page.getByRole("link",{name:"Back home ↗"}).click();
+  await expect(page).toHaveURL(/\/$/);
+});
