@@ -505,3 +505,53 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.homepageSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 18px;
+  margin-bottom: 12px;
+  color: #c0b1aa;
+  font-size: 13px;
+}
+
+.homepageSwitch {
+  display: inline-grid;
+  align-items: center;
+  width: 42px;
+  height: 25px;
+  padding: 3px;
+  border: 1px solid #8a7575;
+  border-radius: 20px;
+  background: #181616;
+  color: #eee7df;
+  cursor: pointer;
+}
+
+.homepageSwitch span {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: translate .17s ease-out;
+}
+
+.homepageSwitch[aria-checked="true"] {
+  border-color: #ff737a;
+  background: #ff737a;
+  color: #251415;
+}
+
+.homepageSwitch[aria-checked="true"] span {
+  translate: 17px 0;
+}
+
+.homepageSwitch:disabled {
+  opacity: .52;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homepageSwitch span { transition: none; }
+}

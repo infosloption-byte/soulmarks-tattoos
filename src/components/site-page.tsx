@@ -7,10 +7,11 @@ import { SiteFooter } from "@/components/site-footer";
 import { Consultation } from "@/components/consultation";
 import { PortfolioProvider, PortfolioFilters, PortfolioCard, ProjectPreview } from "@/components/portfolio";
 import { ProjectGallery } from "@/components/project-gallery";
+import { TattooTypes } from "@/components/tattoo-types";
 import { Media, OptimizedPhoto } from "@/components/media";
 import { mediaSizes } from "@/lib/media-sizes";
-import { asProjectCollection, getPublicPortfolio } from "@/lib/portfolio/public";
-import { categories, type PublicProject } from "@/lib/portfolio/model";
+import { asProjectCollection, getHomepagePicks, getPublicPortfolio } from "@/lib/portfolio/public";
+import { categories, homepageProjectLimit, type PublicProject } from "@/lib/portfolio/model";
 import { siteInfo } from "@/lib/seo";
 
 const approvedCards = new Map([...requirePage("works").main.matchAll(
@@ -87,8 +88,15 @@ function UpdatedDetail({ project, portfolio, card }: {
 export async function SitePage({ route }: { route: string }) {
   const isProject = route.startsWith("works/");
   const hasPortfolio = route === "" || route === "works" || isProject;
-  const portfolio = hasPortfolio ? await getPublicPortfolio() : [];
+  const [portfolio, picks] = await Promise.all([
+    hasPortfolio ? getPublicPortfolio() : [],
+    route === "" ? getHomepagePicks() : [],
+  ]);
   const entries = new Map(portfolio.map(project => [project.slug, project]));
+  const featured = [...new Set(picks)].flatMap(slug => {
+    const item = entries.get(slug);
+    return item ? [item] : [];
+  }).slice(0, homepageProjectLimit);
   const project = isProject ? entries.get(route.slice(6)) : undefined;
   const updated = project && !project.original ? project : undefined;
   const page = requirePage(updated ? "works/oni-flame" : route);
@@ -117,20 +125,18 @@ export async function SitePage({ route }: { route: string }) {
         const {src,alt,width,height} = node.attribs;
         return <OptimizedPhoto src={src} alt={alt || ""} width={Number(width)} height={Number(height)} sizes={src === "/media/studio.webp" ? mediaSizes.studio : mediaSizes.card}/>;
       }
-      if (node.name === "div" && classes.includes("filters")) return <PortfolioFilters includeOther={portfolio.some(item => item.category === "other" && (route === "works" || approvedCards.has(item.slug)))} />;
-      if (node.name === "div" && classes.includes("gallery") && classes.includes("wall") && route === "works") {
-        return <div className={node.attribs.class}>{portfolio.map(renderCard)}</div>;
+      if (route === "" && node.name === "section" && node.attribs.id === "work") {
+        return <><TattooTypes/><section className={node.attribs.class} id="work">
+          {domToReact(node.children as DOMNode[], options)}
+        </section></>;
+      }
+      if (node.name === "div" && classes.includes("filters")) {
+        return route === "" ? <></> : <PortfolioFilters includeOther={portfolio.some(item => item.category === "other")} />;
+      }
+      if (node.name === "div" && classes.includes("gallery") && classes.includes("wall") && (route === "" || route === "works")) {
+        return <div className={node.attribs.class}>{(route === "" ? featured : portfolio).map(renderCard)}</div>;
       }
       if (node.name === "article" && classes.includes("project-card")) {
-        if (route === "") {
-          const trigger = node.children.find(child => child instanceof Element && child.attribs["data-slug"]);
-          const slug = trigger instanceof Element ? trigger.attribs["data-slug"] : undefined;
-          if (slug) {
-            const item = entries.get(slug);
-            if (!item) return <></>;
-            if (!item.original) return <UpdatedCard project={item}/>;
-          }
-        }
         return <PortfolioCard className={node.attribs.class} category={node.attribs["data-cat"]}>{domToReact(node.children as DOMNode[], options)}</PortfolioCard>;
       }
       if (node.name === "dialog" && node.attribs.id === "detail" && classes.includes("project-preview")) return <ProjectPreview/>;
@@ -146,5 +152,5 @@ export async function SitePage({ route }: { route: string }) {
   });
   const main = updated ? <UpdatedDetail project={updated} portfolio={portfolio} card={renderCard}/> : parse(page.main, options);
   const content = <><StructuredData route={route} portfolio={portfolio}/>{parse(page.before)}<Navigation route={route}/>{main}<SiteFooter markup={page.footer}/>{after}</>;
-  return hasPortfolio ? <PortfolioProvider projects={asProjectCollection(portfolio)}>{content}</PortfolioProvider> : content;
+  return hasPortfolio ? <PortfolioProvider projects={asProjectCollection(route === "" ? featured : portfolio)}>{content}</PortfolioProvider> : content;
 }

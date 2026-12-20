@@ -1,0 +1,16 @@
+export const tattooTypes = [
+  ["black-grey", "Black & grey"],
+  ["blackwork", "Blackwork"],
+  ["fine-line", "Fine line"],
+  ["geometric", "Geometric"],
+  ["japanese", "Japanese"],
+  ["traditional", "Traditional"],
+  ["neo-traditional", "Neo-traditional"],
+  ["realism", "Realism"],
+  ["minimalist", "Minimalist"],
+  ["dotwork", "Dotwork"],
+  ["tribal", "Tribal"],
+  ["watercolour", "Watercolour"],
+  ["lettering", "Lettering"],
+  ["ornamental", "Ornamental"],
+] as const;

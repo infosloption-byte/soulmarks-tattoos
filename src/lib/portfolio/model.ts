@@ -1,6 +1,7 @@
 import type { MediaItem } from "@/types/media";
 
 export const portfolioTag = "soulmarks-portfolio";
+export const homepageProjectLimit = 4;
 export const mediaBucket = "soulmarks-portfolio";
 export const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const filePattern = /^[a-f0-9-]{36}\.(jpg|png|webp|mp4|webm)$/;

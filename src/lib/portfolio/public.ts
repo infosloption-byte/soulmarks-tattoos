@@ -6,7 +6,7 @@ import { getAdminConfig } from "@/lib/admin/config";
 import { portfolioOrder, projectInfo } from "@/lib/seo";
 import media from "@/generated/media.json";
 import type { ProjectCollection } from "@/types/media";
-import { portfolioTag, type Category, type PortfolioRecord, type PublicProject } from "./model";
+import { homepageProjectLimit, portfolioTag, type Category, type PortfolioRecord, type PublicProject } from "./model";
 
 const collection = media.projects as ProjectCollection;
 const originalCategories: Category[] = ["blackgrey", "blackwork", "blackwork", "fine", "geometry"];
@@ -30,6 +30,26 @@ export function getPublicClient() {
   if (!config) return null;
   return createClient(config.url, config.key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
+
+export const getHomepagePicks = cache(async (): Promise<string[]> => {
+  const defaults = portfolioOrder.slice(0, homepageProjectLimit);
+  const config = getAdminConfig();
+  if (!config) return defaults;
+
+  const endpoint = new URL("/rest/v1/soulmarks_homepage?select=featured&id=eq.1", config.url);
+  try {
+    const response = await fetch(endpoint, {
+      headers: { apikey: config.key },
+      next: { tags: [portfolioTag], revalidate: 60 },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return defaults;
+    const rows: { featured: string[] }[] = await response.json();
+    return rows[0]?.featured ?? defaults;
+  } catch {
+    return defaults;
+  }
+});
 
 export const getPublicPortfolio = cache(async (): Promise<PublicProject[]> => {
   const config = getAdminConfig();

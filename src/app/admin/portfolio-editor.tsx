@@ -3,7 +3,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { listPortfolioRecords } from "@/lib/admin/portfolio-repository";
 import { requireVerifiedOwner } from "@/lib/admin/access";
 import { originalProjects } from "@/lib/portfolio/public";
-import { categories, isSlug, mediaBucket, mediaPath, portfolioTag, uploadTypes, type PortfolioItem } from "@/lib/portfolio/model";
+import { categories, homepageProjectLimit, isSlug, mediaBucket, mediaPath, portfolioTag, uploadTypes, type PortfolioItem } from "@/lib/portfolio/model";
 import PortfolioTable from "./portfolio-table";
 
 export type SaveResult = { slug?: string; revision?: number; error?: string };
@@ -15,6 +15,40 @@ function refreshPortfolio(slug: string, publicChanged: boolean) {
   if (!publicChanged) return;
   updateTag(portfolioTag);
   for (const path of ["/", "/works", "/works/" + slug, "/sitemap.xml", "/portfolio.json", "/llms.txt", "/llms-full.txt", "/ai/works-" + slug + ".md", "/ai/works.md"]) revalidatePath(path);
+}
+
+async function setHomepageProject(slug: string, enabled: boolean): Promise<{ error?: string }> {
+  "use server";
+  const { client } = await requireVerifiedOwner();
+  if (typeof slug !== "string" || !isSlug(slug) || typeof enabled !== "boolean") {
+    return { error: "Invalid homepage selection." };
+  }
+  const { data: settings, error } = await client.from("soulmarks_homepage")
+    .select("featured,revision").eq("id", 1).single();
+  if (error || !settings) return { error: "Homepage settings are unavailable. Try again." };
+
+  const selected = settings.featured as string[];
+  if (selected.includes(slug) === enabled) return {};
+  if (enabled) {
+    if (selected.length >= homepageProjectLimit) {
+      return { error: "Four projects are already featured. Turn one off first." };
+    }
+    const { data: project, error: projectError } = await client.from("soulmarks_portfolio")
+      .select("live").eq("slug", slug).maybeSingle();
+    const original = originalProjects.some(item => item.slug === slug);
+    if (projectError || project?.live?.archived || (!project?.live && !original)) {
+      return { error: "Publish this project before adding it to the homepage." };
+    }
+  }
+  const featured = enabled ? [...selected, slug] : selected.filter(item => item !== slug);
+  const { data: updated, error: updateError } = await client.from("soulmarks_homepage")
+    .update({ featured, revision: settings.revision + 1 }).eq("id", 1)
+    .eq("revision", settings.revision).select("id").maybeSingle();
+  revalidatePath("/admin/portfolio");
+  if (updateError || !updated) return { error: "The homepage selection changed. Try again." };
+  updateTag(portfolioTag);
+  revalidatePath("/");
+  return {};
 }
 
 async function save(form: FormData): Promise<SaveResult> {
@@ -118,7 +152,10 @@ async function save(form: FormData): Promise<SaveResult> {
 
 export default async function PortfolioEditor() {
   const { client } = await requireVerifiedOwner();
-  const records = await listPortfolioRecords(client);
+  const [records, { data: homepage }] = await Promise.all([
+    listPortfolioRecords(client),
+    client.from("soulmarks_homepage").select("featured").eq("id", 1).maybeSingle(),
+  ]);
   const originals = originalProjects.filter(project => !records.some(row => row.slug === project.slug)).map(project => ({
     slug: project.slug, position: project.position, revision: null,
     draft: { ...project, name: project.title, tags: [categories[project.category]] },
@@ -133,5 +170,6 @@ export default async function PortfolioEditor() {
     const draft = { ...original, ...row.draft, name: row.draft.name ?? row.draft.title ?? row.slug };
     return { ...row, draft, live: live ?? Boolean(original) };
   });
-  return <PortfolioTable records={[...rows, ...originals].sort((a,b) => a.position-b.position)} save={save} previews={previews}/>;
+  return <PortfolioTable records={[...rows, ...originals].sort((a,b) => a.position-b.position)} save={save}
+    previews={previews} homepage={homepage?.featured ?? null} setHomepageProject={setHomepageProject}/>;
 }
