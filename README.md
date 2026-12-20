@@ -65,3 +65,7 @@ The gallery frame now uses an explicit media aspect ratio, a viewport-relative h
 
 ### v0.5.6 revision 3
 The collapsed navigation uses bold Inter at 18–24px, with active route text and divider in the existing brand red. The existing 1200px menu breakpoint, scrollable menu, booking CTA, keyboard controls, desktop navigation and route matching are retained.
+
+
+### v0.5.6 revision 4
+The existing collapsed menu now occupies the entire dynamic viewport, with the brand and a persistent Close control at the top. Links retain the approved bold typography and active red style. The menu scrolls independently, locks page scrolling, cycles keyboard focus within navigation, closes via Escape or selecting a link, and preserves desktop navigation at widths above 1200px.

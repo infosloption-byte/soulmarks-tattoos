@@ -223,3 +223,26 @@ test("collapsed navigation has bold text and red current section",async ({page})
   await expect(page.locator(".menu")).toBeHidden();
   await expect(page.locator('#navlinks a[aria-current="page"]')).toHaveCSS("font-size","14px");
 });
+
+test("collapsed menu fills viewport and closes with focus restored",async ({page})=>{
+  for(const viewport of [{width:320,height:480},{width:375,height:660},{width:768,height:800},{width:1200,height:660}]){
+    await page.setViewportSize(viewport);
+    await page.goto("/works/oni-flame/");
+    const toggle=page.locator(".menu");
+    await toggle.click();
+    await expect(toggle).toHaveText(/Close/);
+    await expect(toggle).toHaveAttribute("aria-expanded","true");
+    const overlay=await page.locator(".menu-expanded>.nav").boundingBox();
+    expect(Math.abs(overlay!.x)).toBeLessThan(2);
+    expect(Math.abs(overlay!.y)).toBeLessThan(2);
+    expect(Math.abs(overlay!.width-viewport.width)).toBeLessThan(2);
+    expect(Math.abs(overlay!.height-viewport.height)).toBeLessThan(2);
+    await expect(page.locator('#navlinks a[aria-current="page"]')).toHaveText("Our work");
+    await toggle.click();
+    await expect(toggle).toHaveText(/Menu/);
+    await expect(toggle).toHaveAttribute("aria-expanded","false");
+    await toggle.click();await page.keyboard.press("Escape");
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveAttribute("aria-expanded","false");
+  }
+});

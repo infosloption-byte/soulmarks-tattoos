@@ -360,3 +360,17 @@ main:has(>.project-layout)>.mini-cta{margin-top:0;padding-top:clamp(36px,5vw,65p
  .top .navlinks.open>a[aria-current="page"]{color:var(--red);border-bottom:1px solid var(--red)}
  .top .navlinks.open>a.mobile-book,.top .navlinks.open>a:hover{color:var(--red)}
 }
+
+/* v0.5.6 revision 4 — viewport-filling collapsed navigation, with persistent Close control. */
+@media(max-width:1200px){
+ .top.menu-expanded{z-index:1200;background:#171616;backdrop-filter:none;-webkit-backdrop-filter:none}
+ .top.menu-expanded>.nav{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:72px minmax(0,1fr);align-items:center;align-content:start;column-gap:12px;row-gap:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:100dvh;margin:0;padding-top:0;padding-bottom:0;background:#171616;overflow:hidden;box-sizing:border-box}
+ .top.menu-expanded>.nav>.brand{grid-column:1;grid-row:1;min-width:0}
+ .top.menu-expanded>.nav>.menu{grid-column:2;grid-row:1;justify-self:end;min-height:44px;white-space:nowrap}
+ .top.menu-expanded>.nav>.navlinks.open{grid-column:1/-1;grid-row:2;position:static;inset:auto;display:flex;align-self:stretch;align-items:stretch;width:100%;height:100%;min-height:0;max-height:none;gap:0;padding:12px 0 max(18px,env(safe-area-inset-bottom));margin:0;border-top:1px solid var(--line);border-bottom:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .top.menu-expanded>.nav>.navlinks.open>a{flex:0 0 auto}
+ .top.menu-expanded>.nav>.btn{display:none}
+}
+@media(max-width:480px){
+ .top.menu-expanded>.nav{grid-template-rows:68px minmax(0,1fr);column-gap:8px}
+}
