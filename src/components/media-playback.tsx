@@ -1,14 +1,35 @@
 "use client";
 
-import { useEffect, useRef, useState, type TouchEvent } from "react";
-import { type Story } from "@/lib/stories/model";
+import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from "react";
+import { type MediaItem } from "@/types/media";
+import { Media } from "./media";
 import styles from "./studio-stories.module.css";
 
 const photoDuration = 6000;
-export const storySource = (story: Story) => "/story-media/" + story.file;
+export function useMediaLikes(key: string) {
+  const [likes, setLikes] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      const stored: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
+      if (Array.isArray(stored)) setLikes(stored.filter((id): id is string => typeof id === "string").slice(-100));
+    } catch {}
+  }, [key]);
+  function toggle(id: string) {
+    const next = likes.includes(id) ? likes.filter(liked => liked !== id) : [...likes, id].slice(-100);
+    setLikes(next);
+    try { localStorage.setItem(key, JSON.stringify(next)); } catch {}
+  }
+  return { likes, toggle };
+}
 
-export default function StoryPlayback({ story, index, total, liked, muted, onMute, onLike, onClose, onMove, onAdvance }: {
-  story: Story;
+export default function MediaPlayback({ title: name, item, concept = null, shareHref, project = false, children,
+  index, total, liked, muted, onMute, onLike, onClose, onMove, onAdvance }: {
+  title: string;
+  item: MediaItem;
+  concept?: string | null;
+  shareHref: string;
+  project?: boolean;
+  children?: ReactNode;
   index: number;
   total: number;
   liked: boolean;
@@ -20,7 +41,7 @@ export default function StoryPlayback({ story, index, total, liked, muted, onMut
   onAdvance: () => void;
 }) {
   const [playing, setPlaying] = useState(true);
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(item.type === "concept");
   const [failed, setFailed] = useState(false);
   const [visible, setVisible] = useState(true);
   const [shareLink, setShareLink] = useState("");
@@ -31,7 +52,9 @@ export default function StoryPlayback({ story, index, total, liked, muted, onMut
   const elapsed = useRef(0);
   const advance = useRef(onAdvance);
   const touch = useRef<{ x: number; y: number } | null>(null);
-  const isVideo = story.kind === "video";
+  const isVideo = item.type === "video";
+  const unit = project ? "media" : "story";
+  const [captions, setCaptions] = useState(false);
 
   useEffect(() => { advance.current = onAdvance; }, [onAdvance]);
 
@@ -101,17 +124,16 @@ export default function StoryPlayback({ story, index, total, liked, muted, onMut
   }
 
   async function share() {
-    const url = new URL(window.location.pathname, window.location.origin);
-    url.hash = "story-" + story.id;
+    const url = new URL(shareHref.startsWith("#") ? window.location.pathname + shareHref : shareHref, window.location.origin);
     const resume = playing;
     setPlaying(false);
     setAnnouncement("");
     try {
       if (navigator.share) {
-        await navigator.share({ title: story.title + " · Soulmarks", url: url.href });
+        await navigator.share({ title: name + " · Soulmarks", url: url.href });
       } else {
         await navigator.clipboard.writeText(url.href);
-        setAnnouncement("Story link copied.");
+        setAnnouncement(project ? "Project media link copied." : "Story link copied.");
       }
       setPlaying(resume);
     } catch (error) {
@@ -137,18 +159,18 @@ export default function StoryPlayback({ story, index, total, liked, muted, onMut
       </div>
       <div className={styles.storyMeta}>
         <div>
-          <p aria-live="polite">Studio Stories · {index + 1} of {total}</p>
-          <h3 ref={title} tabIndex={-1}>{story.title}</h3>
+          <p id={project ? "previewCount" : undefined} aria-live="polite">{project ? `${index + 1} / ${total}` : `Studio Stories · ${index + 1} of ${total}`}</p>
+          <h3 id={project ? "detailTitle" : undefined} ref={title} tabIndex={-1}>{name}</h3>
         </div>
-        <button type="button" className={styles.playerButton} aria-label="Close story" onClick={onClose}>×</button>
+        <button type="button" className={styles.playerButton} aria-label={project ? "Close project preview" : "Close story"} onClick={onClose}>×</button>
       </div>
     </header>
-    <div className={styles.stage} onTouchStart={event => {
+    <div id={project ? "previewStage" : undefined} className={styles.stage} onTouchStart={event => {
       const point = event.touches[0];
       touch.current = point ? { x: point.clientX, y: point.clientY } : null;
     }} onTouchEnd={endSwipe} onTouchCancel={() => { touch.current = null; }}>
-      {failed ? <p role="status">This story is no longer available.</p> : isVideo
-        ? <video ref={video} src={storySource(story)} muted={muted} playsInline preload="auto" aria-label={story.title}
+      {failed ? <p role="status">{project ? "This media is unavailable." : "This story is no longer available."}</p> : isVideo
+        ? <video ref={video} src={item.src} poster={item.poster} muted={muted} playsInline preload="auto" aria-label={item.caption || name}
             onError={() => { elapsed.current = 0; setFailed(true); }}
             onEnded={() => advance.current()}
             onTimeUpdate={event => {
@@ -156,16 +178,25 @@ export default function StoryPlayback({ story, index, total, liked, muted, onMut
               if (progress.current && Number.isFinite(player.duration) && player.duration > 0) {
                 progress.current.style.transform = `scaleX(${Math.min(1, player.currentTime / player.duration)})`;
               }
-            }}/>
-        : <img src={storySource(story)} alt={story.title} onLoad={() => setReady(true)} onError={() => setFailed(true)}/>}
+            }}>
+            {item.captions && <track kind="captions" srcLang="en" label="English" src={item.captions}/>}
+          </video>
+        : <Media item={item} concept={concept} onImageLoad={() => setReady(true)} onImageError={() => setFailed(true)}/>}
     </div>
     <footer className={styles.playerFooter}>
-      {story.caption && <p className={styles.caption}>{story.caption}</p>}
+      {item.caption && <p className={styles.caption}>{item.caption}</p>}
       <div className={styles.playerControls}>
         <div className={styles.controlGroup}>
-          <button type="button" className={styles.playerButton} aria-label="Previous story" disabled={index === 0} onClick={() => onMove(-1)}>←</button>
-          <button type="button" className={styles.playerButton} aria-label="Next story" disabled={index + 1 === total} onClick={() => onMove(1)}>→</button>
-          <button type="button" className={styles.playerButton} aria-label={playing ? "Pause story" : "Play story"} onClick={togglePlayback}>{playing ? "Ⅱ" : "▶"}</button>
+          <button type="button" className={styles.playerButton} id={project ? "previewPrev" : undefined} aria-label={"Previous " + unit} disabled={index === 0} onClick={() => onMove(-1)}>←</button>
+          <button type="button" className={styles.playerButton} id={project ? "previewNext" : undefined} aria-label={"Next " + unit} disabled={index + 1 === total} onClick={() => onMove(1)}>→</button>
+          <button type="button" className={styles.playerButton} aria-label={(playing ? "Pause " : "Play ") + unit} onClick={togglePlayback}>{playing ? "Ⅱ" : "▶"}</button>
+          {isVideo && !failed && item.captions && <button type="button" className={styles.playerButton}
+            aria-label="Closed captions" aria-pressed={captions} onClick={() => {
+              const track = video.current?.textTracks[0];
+              if (!track) return;
+              track.mode = captions ? "disabled" : "showing";
+              setCaptions(!captions);
+            }}>CC</button>}
           {isVideo && !failed && <button type="button" className={`${styles.playerButton} ${styles.soundButton}`}
             aria-label={muted ? "Unmute video" : "Mute video"} onClick={() => {
               if (video.current) video.current.muted = !muted;
@@ -173,14 +204,15 @@ export default function StoryPlayback({ story, index, total, liked, muted, onMut
             }}>{muted ? "Sound off" : "Sound on"}</button>}
         </div>
         <div className={styles.controlGroup}>
-          <button type="button" className={styles.playerButton} aria-label="Like story" aria-pressed={liked} onClick={onLike}>{liked ? "♥" : "♡"}</button>
-          <button type="button" className={styles.playerButton} aria-label="Share story" onClick={() => void share()}>↗</button>
+          <button type="button" className={styles.playerButton} aria-label={"Like " + unit} aria-pressed={liked} onClick={onLike}>{liked ? "♥" : "♡"}</button>
+          <button type="button" className={styles.playerButton} aria-label={"Share " + unit} onClick={() => void share()}>↗</button>
         </div>
       </div>
       {announcement && <p className={styles.feedback} role="status">{announcement}</p>}
-      {shareLink && <label className={styles.shareLink}>Copy story link
+      {shareLink && <label className={styles.shareLink}>{project ? "Copy project media link" : "Copy story link"}
         <input type="url" readOnly value={shareLink} onFocus={event => event.target.select()}/>
       </label>}
+      {children}
     </footer>
   </article>;
 }

@@ -2,17 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { isLiveStory, storyLifetime, type Story } from "@/lib/stories/model";
-import StoryPlayback, { storySource } from "./story-playback";
+import MediaPlayback, { useMediaLikes } from "./media-playback";
 import styles from "./studio-stories.module.css";
 
 const sharedStory = /^#story-([0-9a-f-]{36})$/i;
-const likeKey = "soulmarks-story-likes";
+const storySource = (story: Story) => "/story-media/" + story.file;
 
 export function StudioStories({ stories, initialTime }: { stories: Story[]; initialTime: number }) {
   const [now, setNow] = useState(initialTime);
   const [selected, setSelected] = useState<string | null>(null);
   const [muted, setMuted] = useState(true);
-  const [likes, setLikes] = useState<string[]>([]);
+  const { likes, toggle: like } = useMediaLikes("soulmarks-story-likes");
   const [unavailable, setUnavailable] = useState(false);
   const strip = useRef<HTMLUListElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -22,13 +22,6 @@ export function StudioStories({ stories, initialTime }: { stories: Story[]; init
   const viewerOpen = Boolean(active);
   const nextExpiration = live.reduce((earliest, story) =>
     Math.min(earliest, Date.parse(story.published_at ?? "") + storyLifetime), Infinity);
-
-  useEffect(() => {
-    try {
-      const value: unknown = JSON.parse(localStorage.getItem(likeKey) ?? "[]");
-      if (Array.isArray(value)) setLikes(value.filter((id): id is string => typeof id === "string").slice(-100));
-    } catch {}
-  }, []);
 
   useEffect(() => {
     function openShared() {
@@ -91,12 +84,6 @@ export function StudioStories({ stories, initialTime }: { stories: Story[]; init
     if (next) setSelected(next.id);
   }
 
-  function like(id: string) {
-    const next = likes.includes(id) ? likes.filter(liked => liked !== id) : [...likes, id].slice(-100);
-    setLikes(next);
-    try { localStorage.setItem(likeKey, JSON.stringify(next)); } catch {}
-  }
-
   function scroll(direction: number) {
     const row = strip.current;
     if (row) row.scrollBy({ left: direction * row.clientWidth * 0.75, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
@@ -138,7 +125,8 @@ export function StudioStories({ stories, initialTime }: { stories: Story[]; init
       onClick={event => { if (event.target === event.currentTarget) close(); }}>
       {active && <>
         <div className={styles.wordmark} aria-hidden="true">SOULMARKS <span>TATTOO STUDIO</span></div>
-        <StoryPlayback key={active.id} story={active} index={index} total={live.length} liked={likes.includes(active.id)}
+        <MediaPlayback key={active.id} title={active.title} item={{ type: active.kind, src: storySource(active), alt: active.title, caption: active.caption }}
+          shareHref={`#story-${active.id}`} index={index} total={live.length} liked={likes.includes(active.id)}
           muted={muted} onMute={setMuted} onLike={() => like(active.id)} onClose={close} onMove={move}
           onAdvance={() => index + 1 < live.length ? move(1) : close()}/>
         {upcoming.length > 0 && <aside className={styles.upcoming} aria-label="Upcoming stories">

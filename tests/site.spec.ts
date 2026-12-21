@@ -20,6 +20,7 @@ for (const route of ["/","/works/"]) {
     await page.locator('button.tile[data-slug="oni-flame"]').click();
     await expect(page.locator("#detail")).toBeVisible();
     await expect(page.locator("#previewCount")).toContainText("1 / 3");
+    await page.getByRole("button", {name:"Pause media"}).click();
     await page.locator("#previewNext").click();
     await expect(page.locator("#previewCount")).toContainText("2 / 3");
     await page.locator("#projectDetail").click();
@@ -77,7 +78,7 @@ test("React portfolio filters and repeated previews", async ({ page }) => {
   await page.locator('button.tile[data-slug="oni-flame"]').click();
   await expect(page.locator("#previewCount")).toContainText("1 / 3");
   await page.locator("#previewNext").click();
-  await page.locator("#detail .close").click();
+  await page.getByRole("button", {name:"Close project preview"}).click();
   await expect(page.locator("#detail")).not.toBeVisible();
   await page.locator('button.tile[data-slug="oni-flame"]').click();
   await expect(page.locator("#previewCount")).toContainText("1 / 3");
@@ -204,7 +205,7 @@ test("project back navigation and related projects exclude current work",async (
   await expect(related.locator('[data-slug="oni-flame"]')).toHaveCount(0);
   await related.locator("button.tile").first().click();
   await expect(page.locator("#detail")).toBeVisible();
-  await page.locator("#detail .close").click();
+  await page.getByRole("button", {name:"Close project preview"}).click();
   await page.locator(".project-back a").click();
   await expect(page).toHaveURL(/\/works\/$/);
 });
