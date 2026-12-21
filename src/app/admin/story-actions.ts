@@ -11,6 +11,7 @@ import { storiesTag, storyBucket } from "@/lib/stories/model";
 function refreshStories() {
   updateTag(storiesTag);
   revalidatePath("/");
+  revalidatePath("/works");
   revalidatePath("/admin/stories");
   revalidatePath("/admin/media");
 }

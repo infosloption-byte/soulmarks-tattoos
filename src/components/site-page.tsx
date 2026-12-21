@@ -92,11 +92,12 @@ function UpdatedDetail({ project, portfolio, card }: {
 
 export async function SitePage({ route }: { route: string }) {
   const isProject = route.startsWith("works/");
-  const hasPortfolio = route === "" || route === "works" || isProject;
+  const hasStories = route === "" || route === "works";
+  const hasPortfolio = hasStories || isProject;
   const [portfolio, picks, stories] = await Promise.all([
     hasPortfolio ? getPublicPortfolio() : [],
     route === "" ? getHomepagePicks() : [],
-    route === "" ? getStories() : [],
+    hasStories ? getStories() : [],
   ]);
   const entries = new Map(portfolio.map(project => [project.slug, project]));
   const featured = [...new Set(picks)].flatMap(slug => {
@@ -145,7 +146,7 @@ export async function SitePage({ route }: { route: string }) {
         const {src,alt,width,height} = node.attribs;
         return <OptimizedPhoto src={src} alt={alt || ""} width={Number(width)} height={Number(height)} sizes={src === "/media/studio.webp" ? mediaSizes.studio : mediaSizes.card}/>;
       }
-      if (route === "" && node.name === "section" && node.attribs.id === "reels") {
+      if (hasStories && node.name === "section" && node.attribs.id === "reels") {
         return <><StudioStories stories={stories} initialTime={Date.now()}/>
           <section className={node.attribs.class} id="reels">{domToReact(node.children as DOMNode[], options)}</section></>;
       }
