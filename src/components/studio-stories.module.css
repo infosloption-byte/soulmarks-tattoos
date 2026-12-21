@@ -176,26 +176,26 @@
   color: #f7e2db;
   font-size: 13px;
 }
-.playerControls, .controlGroup { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
-.playerControls { justify-content: space-between; }
+.playerControls, .controlGroup { display: flex; align-items: center; flex-wrap: wrap; }
+.playerControls { justify-content: space-between; gap: 2px 8px; }
 .playerButton {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  min-width: 42px;
-  min-height: 44px;
-  padding: 0 7px;
-  border: 1px solid #6e4748;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
   border-radius: 6px;
-  background: #2c1d1f;
+  background: transparent;
   color: #fff4ec;
-  font: 21px/1 Inter, sans-serif;
   cursor: pointer;
 }
-.playerButton:hover:not(:disabled) { border-color: #ff9494; background: #482629; }
+.playerButton svg { display: block; width: 16px; height: 16px; }
+.playerButton:hover:not(:disabled) { background: #482629; }
+.playerButton:focus-visible { outline: 2px solid #ff9494; outline-offset: -2px; }
 .playerButton:disabled { opacity: .45; cursor: default; }
 .playerButton[aria-pressed="true"] { color: #ff8386; }
-.soundButton { font-size: 11px; font-weight: 700; white-space: nowrap; }
 .feedback, .shareLink { color: #ffd1c7; font-size: 12px; margin: 0; }
 .shareLink { display: grid; gap: 4px; }
 .shareLink input {

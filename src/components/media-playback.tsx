@@ -6,6 +6,26 @@ import { Media } from "./media";
 import styles from "./studio-stories.module.css";
 
 const photoDuration = 6000;
+const controlIcons = {
+  close: "m6 6 12 12M18 6 6 18",
+  previous: "m14 6-6 6 6 6",
+  next: "m10 6 6 6-6 6",
+  pause: "M9 5v14m6-14v14",
+  play: "m8 5 11 7-11 7Z",
+  captions: "M3 5h18v14H3zM10 10a2 2 0 1 0 0 4m7-4a2 2 0 1 0 0 4",
+  unmute: "M3 9h4l5-4v14l-5-4H3Zm12 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12",
+  mute: "M3 9h4l5-4v14l-5-4H3Zm13 0 5 6m0-6-5 6",
+  like: "M20.8 5.8a5 5 0 0 0-7.1 0L12 7.5l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 22l8.8-9.1a5 5 0 0 0 0-7.1Z",
+  share: "M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2",
+};
+
+function ControlIcon({ name, filled = false }: { name: keyof typeof controlIcons; filled?: boolean }) {
+  return <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"}
+    stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d={controlIcons[name]}/>
+  </svg>;
+}
+
 export function useMediaLikes(key: string) {
   const [likes, setLikes] = useState<string[]>([]);
   useEffect(() => {
@@ -54,6 +74,7 @@ export default function MediaPlayback({ title: name, item, concept = null, share
   const touch = useRef<{ x: number; y: number } | null>(null);
   const isVideo = item.type === "video";
   const unit = project ? "media" : "story";
+  const soundAction = muted ? "Unmute video" : "Mute video";
   const [captions, setCaptions] = useState(false);
 
   useEffect(() => { advance.current = onAdvance; }, [onAdvance]);
@@ -114,6 +135,14 @@ export default function MediaPlayback({ title: name, item, concept = null, share
     setPlaying(!playing);
   }
 
+  function toggleSound() {
+    const player = video.current;
+    if (!player) return;
+    const nextMuted = !player.muted;
+    player.muted = nextMuted;
+    onMute(nextMuted);
+  }
+
   function endSwipe(event: TouchEvent<HTMLDivElement>) {
     const start = touch.current;
     const point = event.changedTouches[0];
@@ -162,7 +191,9 @@ export default function MediaPlayback({ title: name, item, concept = null, share
           <p id={project ? "previewCount" : undefined} aria-live="polite">{project ? `${index + 1} / ${total}` : `Studio Stories · ${index + 1} of ${total}`}</p>
           <h3 id={project ? "detailTitle" : undefined} ref={title} tabIndex={-1}>{name}</h3>
         </div>
-        <button type="button" className={styles.playerButton} aria-label={project ? "Close project preview" : "Close story"} onClick={onClose}>×</button>
+        <button type="button" className={styles.playerButton} aria-label={project ? "Close project preview" : "Close story"} onClick={onClose}>
+          <ControlIcon name="close"/>
+        </button>
       </div>
     </header>
     <div id={project ? "previewStage" : undefined} className={styles.stage} onTouchStart={event => {
@@ -187,25 +218,34 @@ export default function MediaPlayback({ title: name, item, concept = null, share
       {item.caption && <p className={styles.caption}>{item.caption}</p>}
       <div className={styles.playerControls}>
         <div className={styles.controlGroup}>
-          <button type="button" className={styles.playerButton} id={project ? "previewPrev" : undefined} aria-label={"Previous " + unit} disabled={index === 0} onClick={() => onMove(-1)}>←</button>
-          <button type="button" className={styles.playerButton} id={project ? "previewNext" : undefined} aria-label={"Next " + unit} disabled={index + 1 === total} onClick={() => onMove(1)}>→</button>
-          <button type="button" className={styles.playerButton} aria-label={(playing ? "Pause " : "Play ") + unit} onClick={togglePlayback}>{playing ? "Ⅱ" : "▶"}</button>
+          <button type="button" className={styles.playerButton} id={project ? "previewPrev" : undefined} aria-label={"Previous " + unit} disabled={index === 0} onClick={() => onMove(-1)}>
+            <ControlIcon name="previous"/>
+          </button>
+          <button type="button" className={styles.playerButton} id={project ? "previewNext" : undefined} aria-label={"Next " + unit} disabled={index + 1 === total} onClick={() => onMove(1)}>
+            <ControlIcon name="next"/>
+          </button>
+          <button type="button" className={styles.playerButton} aria-label={(playing ? "Pause " : "Play ") + unit} onClick={togglePlayback}>
+            <ControlIcon name={playing ? "pause" : "play"}/>
+          </button>
           {isVideo && !failed && item.captions && <button type="button" className={styles.playerButton}
             aria-label="Closed captions" aria-pressed={captions} onClick={() => {
               const track = video.current?.textTracks[0];
               if (!track) return;
               track.mode = captions ? "disabled" : "showing";
               setCaptions(!captions);
-            }}>CC</button>}
-          {isVideo && !failed && <button type="button" className={`${styles.playerButton} ${styles.soundButton}`}
-            aria-label={muted ? "Unmute video" : "Mute video"} onClick={() => {
-              if (video.current) video.current.muted = !muted;
-              onMute(!muted);
-            }}>{muted ? "Sound off" : "Sound on"}</button>}
+            }}><ControlIcon name="captions"/></button>}
+          {isVideo && !failed && <button type="button" className={styles.playerButton}
+            aria-label={soundAction} title={soundAction} onClick={toggleSound}>
+            <ControlIcon name={muted ? "unmute" : "mute"}/>
+          </button>}
         </div>
         <div className={styles.controlGroup}>
-          <button type="button" className={styles.playerButton} aria-label={"Like " + unit} aria-pressed={liked} onClick={onLike}>{liked ? "♥" : "♡"}</button>
-          <button type="button" className={styles.playerButton} aria-label={"Share " + unit} onClick={() => void share()}>↗</button>
+          <button type="button" className={styles.playerButton} aria-label={"Like " + unit} aria-pressed={liked} onClick={onLike}>
+            <ControlIcon name="like" filled={liked}/>
+          </button>
+          <button type="button" className={styles.playerButton} aria-label={"Share " + unit} onClick={() => void share()}>
+            <ControlIcon name="share"/>
+          </button>
         </div>
       </div>
       {announcement && <p className={styles.feedback} role="status">{announcement}</p>}
