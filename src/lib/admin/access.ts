@@ -49,7 +49,7 @@ export async function getOwnerAccess() {
   const hasAuthenticator = user.factors?.some(factor =>
     factor.factor_type === "totp" && factor.status === "verified",
   );
-  return { client, verified: assurance.currentLevel === "aal2" && hasAuthenticator === true };
+  return { client, user, verified: assurance.currentLevel === "aal2" && hasAuthenticator === true };
 }
 
 export async function requireOwner() {

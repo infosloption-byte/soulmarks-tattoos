@@ -6,7 +6,7 @@ export function TattooTypes() {
   return <section className={`wrap section ${styles.section}`} aria-labelledby="tattoo-types-title">
     <div className="secthead">
       <div>
-        <div className="eyebrow">03 / Tattoo styles</div>
+        <div className="eyebrow">04 / Tattoo styles</div>
         <h2 className="inline-title" id="tattoo-types-title">Tattoo <em>types.</em></h2>
       </div>
       <p>Explore tattoo styles through sample designs, from fine line and bold blackwork to Japanese and watercolour.</p>

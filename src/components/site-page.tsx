@@ -7,6 +7,8 @@ import { SiteFooter } from "@/components/site-footer";
 import { Consultation } from "@/components/consultation";
 import { PortfolioProvider, PortfolioFilters, PortfolioCard, ProjectPreview } from "@/components/portfolio";
 import { ProjectGallery } from "@/components/project-gallery";
+import { StudioStories } from "@/components/studio-stories";
+import { getStories } from "@/lib/stories/public";
 import { TattooTypes } from "@/components/tattoo-types";
 import { Media, OptimizedPhoto } from "@/components/media";
 import { mediaSizes } from "@/lib/media-sizes";
@@ -91,9 +93,10 @@ function UpdatedDetail({ project, portfolio, card }: {
 export async function SitePage({ route }: { route: string }) {
   const isProject = route.startsWith("works/");
   const hasPortfolio = route === "" || route === "works" || isProject;
-  const [portfolio, picks] = await Promise.all([
+  const [portfolio, picks, stories] = await Promise.all([
     hasPortfolio ? getPublicPortfolio() : [],
     route === "" ? getHomepagePicks() : [],
+    route === "" ? getStories() : [],
   ]);
   const entries = new Map(portfolio.map(project => [project.slug, project]));
   const featured = [...new Set(picks)].flatMap(slug => {
@@ -141,6 +144,10 @@ export async function SitePage({ route }: { route: string }) {
       if (node.name === "img" && /^\/media\/(studio|oni-flame-\d+)\.webp$/.test(node.attribs.src || "")) {
         const {src,alt,width,height} = node.attribs;
         return <OptimizedPhoto src={src} alt={alt || ""} width={Number(width)} height={Number(height)} sizes={src === "/media/studio.webp" ? mediaSizes.studio : mediaSizes.card}/>;
+      }
+      if (route === "" && node.name === "section" && node.attribs.id === "reels") {
+        return <><StudioStories stories={stories} initialTime={Date.now()}/>
+          <section className={node.attribs.class} id="reels">{domToReact(node.children as DOMNode[], options)}</section></>;
       }
       if (route === "" && node.name === "section" && node.attribs.id === "work") {
         return <><TattooTypes/><section className={node.attribs.class} id="work">

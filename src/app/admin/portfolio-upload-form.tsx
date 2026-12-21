@@ -3,49 +3,13 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { uploadTypes, type PortfolioItem } from "@/lib/portfolio/model";
 import type { SaveResult } from "./portfolio-editor";
+import { fileType, uploadMedia } from "@/lib/portfolio/upload-browser";
 import { startUpload } from "./portfolio-upload";
 import styles from "./admin.module.css";
 
 type QueueItem = { id: string; file: File; preview: string; kind: "image" | "video"; stored?: string };
 type Project = { slug: string; revision: number | null; draft: Record<string, unknown> };
 
-function fileType(file: File) {
-  const extension = file.name.split(".").pop()?.toLowerCase();
-  const inferred = extension === "jpeg" ? "jpg" : extension;
-  if (Object.hasOwn(uploadTypes, file.type)) return file.type as keyof typeof uploadTypes;
-  if (!file.type || file.type === "application/octet-stream") {
-    return (Object.keys(uploadTypes) as (keyof typeof uploadTypes)[]).find(mime => uploadTypes[mime].extension === inferred);
-  }
-}
-
-async function directUpload(slug: string, file: File, onProgress: (percent: number) => void) {
-  const mime = fileType(file);
-  if (!mime) throw new Error("Unsupported format. For video, use MP4 or WebM.");
-  const permit = await startUpload(slug, mime, file.size);
-  if (!permit.url || !permit.key || !permit.file) throw new Error(permit.error || "Upload authorization failed.");
-  const body = new FormData();
-  body.append("cacheControl", "3600");
-  body.append("", file.type === mime ? file : file.slice(0, file.size, mime), file.name);
-
-  await new Promise<void>((resolve, reject) => {
-    const request = new XMLHttpRequest();
-    request.open("PUT", permit.url);
-    request.setRequestHeader("apikey", permit.key);
-    request.setRequestHeader("x-upsert", "false");
-    request.timeout = 600_000;
-    request.upload.onprogress = event => {
-      if (event.lengthComputable) onProgress(Math.round(event.loaded / event.total * 100));
-    };
-    request.onload = () => {
-      if (request.status >= 200 && request.status < 300) resolve();
-      else if (request.status === 413) reject(new Error("The file exceeds the storage size limit."));
-      else reject(new Error("Storage rejected the file (HTTP " + request.status + ")."));
-    };
-    request.onerror = request.ontimeout = () => reject(new Error("The upload connection was interrupted. Try Save again."));
-    request.send(body);
-  });
-  return permit.file;
-}
 
 export function ProjectForm({ project, types, initialTags, previews, save, onBusy, onClose }: {
   project: Project;
@@ -158,7 +122,7 @@ export function ProjectForm({ project, types, initialTags, previews, save, onBus
         activeFile = entry.file.name;
         setProgress(`Uploading file ${index + 1} of ${queue.length}…`);
         setTransfer({ id: entry.id, percent: 0 });
-        const stored = await directUpload(currentIdentity.slug, entry.file,
+        const stored = await uploadMedia(entry.file, (mime, size) => startUpload(currentIdentity.slug, mime, size),
           percent => setTransfer({ id: entry.id, percent }));
         setQueue(old => old.map(item => item.id === entry.id ? { ...item, stored } : item));
         setTransfer(null);

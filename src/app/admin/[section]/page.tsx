@@ -7,6 +7,6 @@ export default async function AdminModulePage({ params, searchParams }: {
 }) {
   const { section } = await params;
   if (section === "analytics") redirect("/admin/");
-  if (!["portfolio", "media", "inquiries", "settings", "security"].includes(section)) notFound();
+  if (!["portfolio", "stories", "media", "inquiries", "settings", "security"].includes(section)) notFound();
   return <AdminWorkspace section={section} query={await searchParams}/>;
 }

@@ -72,7 +72,7 @@ export default async function Dashboard({ client, days }: {
     <div className={styles.dashboardHeading}>
       <div><small>Workspace / Dashboard</small><h1>Dashboard</h1><p>Website activity and studio inquiries · Auckland time</p></div>
       <nav className={styles.dashboardRange} aria-label="Reporting period">
-        <Link href="/admin/" aria-current={days === 7 ? "page" : undefined}>Last 7 days</Link>
+        <Link href="/admin/?days=7" aria-current={days === 7 ? "page" : undefined}>Last 7 days</Link>
         <Link href="/admin/?days=30" aria-current={days === 30 ? "page" : undefined}>Last 30 days</Link>
       </nav>
     </div>

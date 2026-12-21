@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createAdminClient, isOwner, requireOwner } from "@/lib/admin/access";
+import { createAdminClient, isOwner, requireOwner, requireVerifiedOwner } from "@/lib/admin/access";
 import { adminSessionCookie } from "@/lib/admin/config";
 
 const signInError = "Sign-in failed. Check your details and try again.";
@@ -88,4 +88,11 @@ async function endSession(client: Awaited<ReturnType<typeof createAdminClient>>)
 export async function signOut() {
   await endSession(await createAdminClient());
   redirect("/admin/login/");
+}
+
+
+export async function signOutOtherSessions() {
+  const { client } = await requireVerifiedOwner();
+  const { error } = await client.auth.signOut({ scope: "others" });
+  return error ? { error: "Could not revoke other sessions. Try again." } : {};
 }
