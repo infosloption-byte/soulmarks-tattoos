@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode,
 import type { ProjectCollection } from "@/types/media";
 import { Media, mediaLabel as label } from "@/components/media";
 import { mediaSizes } from "@/lib/media-sizes";
-import MediaPlayback, { useMediaLikes } from "./media-playback";
+import MediaPlayback, { useMediaLikes, type MediaDirection } from "./media-playback";
 import styles from "./studio-stories.module.css";
 type Selection = { slug: string; name: string; category: string };
 type PortfolioState = {
@@ -53,7 +53,7 @@ export function PortfolioCard({ className, category, children }: { className: st
 export function ProjectPreview() {
   const { selected, projects, close } = usePortfolio();
   const dialog = useRef<HTMLDialogElement>(null);
-  const [index, setIndex] = useState(0);
+  const [{ index, direction }, setFrame] = useState<{ index: number; direction: MediaDirection }>({ index: 0, direction: "open" });
   const [muted, setMuted] = useState(true);
   const { likes, toggle } = useMediaLikes("soulmarks-project-media-likes");
   const project = selected ? projects[selected.slug] : undefined;
@@ -70,9 +70,10 @@ export function ProjectPreview() {
     return () => { document.body.style.overflow = previous; };
   }, [isOpen]);
 
-  function move(offset: number) {
-    const next = index + offset;
-    if (next >= 0 && next < items.length) setIndex(next);
+  function selectFrame(next: number) {
+    if (next >= 0 && next < items.length && next !== index) {
+      setFrame({ index: next, direction: next < index ? "backward" : "forward" });
+    }
   }
 
   function dismiss() {
@@ -81,26 +82,27 @@ export function ProjectPreview() {
 
   return <dialog ref={dialog} className={`${styles.dialog} ${styles.projectDialog}`} id="detail"
     aria-label={selected ? "Project preview: " + selected.name : "Project preview"}
-    onClose={() => { setIndex(0); setMuted(true); close(); }}
+    onClose={() => { setFrame({ index: 0, direction: "open" }); setMuted(true); close(); }}
     onClick={event => { if (event.target === event.currentTarget) dismiss(); }}
     onKeyDown={event => {
       if (event.target instanceof HTMLInputElement) return;
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
         event.preventDefault();
-        move(event.key === "ArrowRight" ? 1 : -1);
+        selectFrame(index + (event.key === "ArrowRight" ? 1 : -1));
       }
     }}>
     {selected && project && item && <>
       <div className={styles.wordmark} aria-hidden="true">SOULMARKS <span>TATTOO PORTFOLIO</span></div>
       <MediaPlayback key={selected.slug + ":" + index} title={selected.name} item={item} concept={project.concept}
         shareHref={`/works/${selected.slug}/?media=${index + 1}`} project
-        index={index} total={items.length} muted={muted} onMute={setMuted}
+        direction={direction} index={index} total={items.length} muted={muted} onMute={setMuted}
         liked={likes.includes(selected.slug + ":" + (item.src ?? index))}
         onLike={() => toggle(selected.slug + ":" + (item.src ?? index))}
-        onClose={dismiss} onMove={move} onAdvance={() => index + 1 < items.length ? move(1) : dismiss()}>
+        onClose={dismiss} onMove={offset => selectFrame(index + offset)}
+        onAdvance={() => index + 1 < items.length ? selectFrame(index + 1) : dismiss()}>
         {items.length > 1 && <div id="previewThumbs" className={styles.projectThumbs} role="group" aria-label="Project media">
           {items.map((entry, i) => <button key={i} type="button" aria-label={`Show media ${i + 1}: ${label(entry)}`}
-            aria-pressed={index === i} onClick={() => setIndex(i)}>
+            aria-pressed={index === i} onClick={() => selectFrame(i)}>
             <Media item={entry} concept={project.concept} thumb sizes={mediaSizes.previewThumb}/>
           </button>)}
         </div>}

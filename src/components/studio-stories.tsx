@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { isLiveStory, storyLifetime, type Story } from "@/lib/stories/model";
-import MediaPlayback, { useMediaLikes } from "./media-playback";
+import MediaPlayback, { useMediaLikes, type MediaDirection } from "./media-playback";
 import styles from "./studio-stories.module.css";
 
 const sharedStory = /^#story-([0-9a-f-]{36})$/i;
@@ -10,7 +10,7 @@ const storySource = (story: Story) => "/story-media/" + story.file;
 
 export function StudioStories({ stories, initialTime }: { stories: Story[]; initialTime: number }) {
   const [now, setNow] = useState(initialTime);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [{ selected, direction }, setFrame] = useState<{ selected: string | null; direction: MediaDirection }>({ selected: null, direction: "open" });
   const [muted, setMuted] = useState(true);
   const { likes, toggle: like } = useMediaLikes("soulmarks-story-likes");
   const [unavailable, setUnavailable] = useState(false);
@@ -32,7 +32,7 @@ export function StudioStories({ stories, initialTime }: { stories: Story[]; init
       const story = stories.find(item => item.id === match[1] && isLiveStory(item, time));
       if (story) {
         setUnavailable(false);
-        setSelected(story.id);
+        setFrame({ selected: story.id, direction: "open" });
       } else {
         setUnavailable(true);
         document.getElementById("stories")?.scrollIntoView();
@@ -67,7 +67,7 @@ export function StudioStories({ stories, initialTime }: { stories: Story[]; init
   }
 
   function onClosed() {
-    setSelected(null);
+    setFrame({ selected: null, direction: "open" });
     if (sharedStory.test(location.hash)) {
       history.replaceState(history.state, "", location.pathname + location.search + "#stories");
     }
@@ -76,12 +76,12 @@ export function StudioStories({ stories, initialTime }: { stories: Story[]; init
   function open(story: Story) {
     setUnavailable(false);
     setMuted(true);
-    setSelected(story.id);
+    setFrame({ selected: story.id, direction: "open" });
   }
 
   function move(offset: number) {
     const next = live[index + offset];
-    if (next) setSelected(next.id);
+    if (next) setFrame({ selected: next.id, direction: offset < 0 ? "backward" : "forward" });
   }
 
   function scroll(direction: number) {
@@ -126,12 +126,12 @@ export function StudioStories({ stories, initialTime }: { stories: Story[]; init
       {active && <>
         <div className={styles.wordmark} aria-hidden="true">SOULMARKS <span>TATTOO STUDIO</span></div>
         <MediaPlayback key={active.id} title={active.title} item={{ type: active.kind, src: storySource(active), alt: active.title, caption: active.caption }}
-          shareHref={`#story-${active.id}`} index={index} total={live.length} liked={likes.includes(active.id)}
+          shareHref={`#story-${active.id}`} direction={direction} index={index} total={live.length} liked={likes.includes(active.id)}
           muted={muted} onMute={setMuted} onLike={() => like(active.id)} onClose={close} onMove={move}
           onAdvance={() => index + 1 < live.length ? move(1) : close()}/>
         {upcoming.length > 0 && <aside className={styles.upcoming} aria-label="Upcoming stories">
           <h3>Up next</h3>
-          {upcoming.map(story => <button key={story.id} type="button" onClick={() => setSelected(story.id)}>
+          {upcoming.map((story, position) => <button key={story.id} type="button" onClick={() => move(position + 1)}>
             {story.kind === "image" ? <img src={storySource(story)} alt="" loading="lazy"/> :
               <span aria-hidden="true">▶</span>}
             <strong>{story.title}</strong>

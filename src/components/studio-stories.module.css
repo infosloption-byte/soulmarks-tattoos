@@ -156,16 +156,52 @@
   font: 700 clamp(16px, 2.2vw, 24px)/1.18 Inter, sans-serif;
 }
 .stage {
-  display: grid;
-  place-items: center;
+  position: relative;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  touch-action: pan-y;
   background: #100d0d;
 }
-.stage :is(img,video) { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.stageFrame {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: hidden;
+  touch-action: pinch-zoom;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.stageFrame :is(img,video) { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .stage p { margin: 12px; text-align: center; }
+.stageControls, .stageNavigation {
+  position: absolute;
+  inset-inline: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+.stageControls { inset-block-start: 8px; }
+.stageNavigation { inset-block-start: 50%; transform: translateY(-50%); }
+.playbackControls, .socialControls {
+  display: flex;
+  border-radius: 22px;
+  background: rgb(21 14 15 / 78%);
+}
+.stageControls .playerButton, .stageNavigation .playerButton { border-radius: 50%; pointer-events: auto; }
+.stageNavigation .playerButton { background: rgb(21 14 15 / 78%); }
+.stageNavigation .playerButton svg { width: 19px; height: 19px; }
+@media (prefers-reduced-motion: no-preference) {
+  .stageFrame[data-direction] { animation: media-enter 240ms cubic-bezier(.2, .75, .3, 1) both; }
+  .stageFrame[data-direction="forward"] { --media-entry-offset: 8%; }
+  .stageFrame[data-direction="backward"] { --media-entry-offset: -8%; }
+}
+@keyframes media-enter {
+  from { opacity: .2; transform: translateX(var(--media-entry-offset, 0)); }
+  to { opacity: 1; transform: translateX(0); }
+}
 .playerFooter { display: grid; gap: 7px; border-top: 1px solid #513637; }
 .caption {
   max-height: min(15dvh, 88px);
@@ -176,8 +212,6 @@
   color: #f7e2db;
   font-size: 13px;
 }
-.playerControls, .controlGroup { display: flex; align-items: center; flex-wrap: wrap; }
-.playerControls { justify-content: space-between; gap: 2px 8px; }
 .playerButton {
   display: grid;
   place-items: center;

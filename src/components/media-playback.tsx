@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { type MediaItem } from "@/types/media";
 import { Media } from "./media";
 import styles from "./studio-stories.module.css";
 
 const photoDuration = 6000;
+const holdDelay = 250;
+const swipeDistance = 48;
+export type MediaDirection = "open" | "forward" | "backward";
 const controlIcons = {
   close: "m6 6 12 12M18 6 6 18",
   previous: "m14 6-6 6 6 6",
@@ -43,13 +46,14 @@ export function useMediaLikes(key: string) {
 }
 
 export default function MediaPlayback({ title: name, item, concept = null, shareHref, project = false, children,
-  index, total, liked, muted, onMute, onLike, onClose, onMove, onAdvance }: {
+  direction, index, total, liked, muted, onMute, onLike, onClose, onMove, onAdvance }: {
   title: string;
   item: MediaItem;
   concept?: string | null;
   shareHref: string;
   project?: boolean;
   children?: ReactNode;
+  direction: MediaDirection;
   index: number;
   total: number;
   liked: boolean;
@@ -61,6 +65,7 @@ export default function MediaPlayback({ title: name, item, concept = null, share
   onAdvance: () => void;
 }) {
   const [playing, setPlaying] = useState(true);
+  const [holding, setHolding] = useState(false);
   const [ready, setReady] = useState(item.type === "concept");
   const [failed, setFailed] = useState(false);
   const [visible, setVisible] = useState(true);
@@ -71,11 +76,12 @@ export default function MediaPlayback({ title: name, item, concept = null, share
   const progress = useRef<HTMLSpanElement>(null);
   const elapsed = useRef(0);
   const advance = useRef(onAdvance);
-  const touch = useRef<{ x: number; y: number } | null>(null);
+  const gesture = useRef<{ pointer: number; x: number; y: number; time: number } | null>(null);
   const isVideo = item.type === "video";
   const unit = project ? "media" : "story";
   const soundAction = muted ? "Unmute video" : "Mute video";
   const [captions, setCaptions] = useState(false);
+  const running = playing && visible && !holding;
 
   useEffect(() => { advance.current = onAdvance; }, [onAdvance]);
 
@@ -92,7 +98,7 @@ export default function MediaPlayback({ title: name, item, concept = null, share
   }, []);
 
   useEffect(() => {
-    if ((!failed && isVideo) || !(ready || failed) || !playing || !visible) return;
+    if ((!failed && isVideo) || !(ready || failed) || !running) return;
     const duration = failed ? 3500 : photoDuration;
     let previous = performance.now();
     let frame = 0;
@@ -105,12 +111,12 @@ export default function MediaPlayback({ title: name, item, concept = null, share
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [isVideo, ready, playing, visible, failed]);
+  }, [isVideo, ready, running, failed]);
 
   useEffect(() => {
     const player = video.current;
     if (!player) return;
-    if (!playing || !visible) {
+    if (!running) {
       player.pause();
       return;
     }
@@ -125,7 +131,7 @@ export default function MediaPlayback({ title: name, item, concept = null, share
       if (current) setPlaying(false);
     });
     return () => { current = false; };
-  }, [playing, visible, onMute]);
+  }, [running, onMute]);
 
   function togglePlayback() {
     if (!playing && video.current) {
@@ -143,13 +149,41 @@ export default function MediaPlayback({ title: name, item, concept = null, share
     onMute(nextMuted);
   }
 
-  function endSwipe(event: TouchEvent<HTMLDivElement>) {
-    const start = touch.current;
-    const point = event.changedTouches[0];
-    touch.current = null;
-    if (!start || !point) return;
-    const x = point.clientX - start.x;
-    if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(point.clientY - start.y) * 1.3) onMove(x > 0 ? -1 : 1);
+  function startGesture(event: PointerEvent<HTMLDivElement>) {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    gesture.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp };
+    setHolding(true);
+  }
+
+  function cancelGesture(event: PointerEvent<HTMLDivElement>) {
+    if (gesture.current?.pointer !== event.pointerId) return;
+    gesture.current = null;
+    setHolding(false);
+  }
+
+  function endGesture(event: PointerEvent<HTMLDivElement>) {
+    const start = gesture.current;
+    if (!start || start.pointer !== event.pointerId) return;
+    cancelGesture(event);
+
+    const x = event.clientX - start.x;
+    const y = event.clientY - start.y;
+    if (Math.abs(x) > swipeDistance && Math.abs(x) > Math.abs(y) * 1.3) {
+      if (x < 0) onAdvance();
+      else onMove(-1);
+      return;
+    }
+    if (y > swipeDistance && y > Math.abs(x) * 1.3) {
+      onClose();
+      return;
+    }
+    if (Math.hypot(x, y) > 12 || event.timeStamp - start.time >= holdDelay) return;
+
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const position = (start.x - bounds.left) / bounds.width;
+    if (position < 1 / 3) onMove(-1);
+    else if (position > 2 / 3) onAdvance();
   }
 
   async function share() {
@@ -175,7 +209,7 @@ export default function MediaPlayback({ title: name, item, concept = null, share
   }
 
   return <article className={styles.player} onKeyDown={event => {
-    if (event.key === " " && !(event.target instanceof HTMLButtonElement || event.target instanceof HTMLInputElement)) {
+    if (event.key === " " && event.target instanceof Element && !event.target.closest("button, input, a")) {
       event.preventDefault();
       togglePlayback();
     }
@@ -196,34 +230,27 @@ export default function MediaPlayback({ title: name, item, concept = null, share
         </button>
       </div>
     </header>
-    <div id={project ? "previewStage" : undefined} className={styles.stage} onTouchStart={event => {
-      const point = event.touches[0];
-      touch.current = point ? { x: point.clientX, y: point.clientY } : null;
-    }} onTouchEnd={endSwipe} onTouchCancel={() => { touch.current = null; }}>
-      {failed ? <p role="status">{project ? "This media is unavailable." : "This story is no longer available."}</p> : isVideo
-        ? <video ref={video} src={item.src} poster={item.poster} muted={muted} playsInline preload="auto" aria-label={item.caption || name}
-            onError={() => { elapsed.current = 0; setFailed(true); }}
-            onEnded={() => advance.current()}
-            onTimeUpdate={event => {
-              const player = event.currentTarget;
-              if (progress.current && Number.isFinite(player.duration) && player.duration > 0) {
-                progress.current.style.transform = `scaleX(${Math.min(1, player.currentTime / player.duration)})`;
-              }
-            }}>
-            {item.captions && <track kind="captions" srcLang="en" label="English" src={item.captions}/>}
-          </video>
-        : <Media item={item} concept={concept} onImageLoad={() => setReady(true)} onImageError={() => setFailed(true)}/>}
-    </div>
-    <footer className={styles.playerFooter}>
-      {item.caption && <p className={styles.caption}>{item.caption}</p>}
-      <div className={styles.playerControls}>
-        <div className={styles.controlGroup}>
-          <button type="button" className={styles.playerButton} id={project ? "previewPrev" : undefined} aria-label={"Previous " + unit} disabled={index === 0} onClick={() => onMove(-1)}>
-            <ControlIcon name="previous"/>
-          </button>
-          <button type="button" className={styles.playerButton} id={project ? "previewNext" : undefined} aria-label={"Next " + unit} disabled={index + 1 === total} onClick={() => onMove(1)}>
-            <ControlIcon name="next"/>
-          </button>
+    <div id={project ? "previewStage" : undefined} className={styles.stage}>
+      <div className={styles.stageFrame} data-direction={isVideo || ready || failed ? direction : undefined}
+        onPointerDown={startGesture} onPointerUp={endGesture} onPointerCancel={cancelGesture}
+        onLostPointerCapture={cancelGesture} onContextMenu={event => { if (gesture.current) event.preventDefault(); }}
+        onDragStart={event => event.preventDefault()}>
+        {failed ? <p role="status">{project ? "This media is unavailable." : "This story is no longer available."}</p> : isVideo
+          ? <video ref={video} src={item.src} poster={item.poster} muted={muted} playsInline preload="auto" aria-label={item.caption || name}
+              onError={() => { elapsed.current = 0; setFailed(true); }}
+              onEnded={() => advance.current()}
+              onTimeUpdate={event => {
+                const player = event.currentTarget;
+                if (progress.current && Number.isFinite(player.duration) && player.duration > 0) {
+                  progress.current.style.transform = `scaleX(${Math.min(1, player.currentTime / player.duration)})`;
+                }
+              }}>
+              {item.captions && <track kind="captions" srcLang="en" label="English" src={item.captions}/>}
+            </video>
+          : <Media item={item} concept={concept} onImageLoad={() => setReady(true)} onImageError={() => setFailed(true)}/>}
+      </div>
+      <div className={styles.stageControls}>
+        <div className={styles.playbackControls}>
           <button type="button" className={styles.playerButton} aria-label={(playing ? "Pause " : "Play ") + unit} onClick={togglePlayback}>
             <ControlIcon name={playing ? "pause" : "play"}/>
           </button>
@@ -239,7 +266,7 @@ export default function MediaPlayback({ title: name, item, concept = null, share
             <ControlIcon name={muted ? "unmute" : "mute"}/>
           </button>}
         </div>
-        <div className={styles.controlGroup}>
+        <div className={styles.socialControls}>
           <button type="button" className={styles.playerButton} aria-label={"Like " + unit} aria-pressed={liked} onClick={onLike}>
             <ControlIcon name="like" filled={liked}/>
           </button>
@@ -248,11 +275,24 @@ export default function MediaPlayback({ title: name, item, concept = null, share
           </button>
         </div>
       </div>
+      {total > 1 && <div className={styles.stageNavigation}>
+        <button type="button" className={styles.playerButton} id={project ? "previewPrev" : undefined}
+          aria-label={"Previous " + unit} disabled={index === 0} onClick={() => onMove(-1)}>
+          <ControlIcon name="previous"/>
+        </button>
+        <button type="button" className={styles.playerButton} id={project ? "previewNext" : undefined}
+          aria-label={"Next " + unit} disabled={index + 1 === total} onClick={() => onMove(1)}>
+          <ControlIcon name="next"/>
+        </button>
+      </div>}
+    </div>
+    {(item.caption || announcement || shareLink || children) && <footer className={styles.playerFooter}>
+      {item.caption && <p className={styles.caption}>{item.caption}</p>}
       {announcement && <p className={styles.feedback} role="status">{announcement}</p>}
       {shareLink && <label className={styles.shareLink}>{project ? "Copy project media link" : "Copy story link"}
         <input type="url" readOnly value={shareLink} onFocus={event => event.target.select()}/>
       </label>}
       {children}
-    </footer>
+    </footer>}
   </article>;
 }
