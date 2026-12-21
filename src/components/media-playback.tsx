@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { type MediaItem } from "@/types/media";
 import { Media } from "./media";
 import styles from "./studio-stories.module.css";
@@ -66,12 +66,14 @@ export default function MediaPlayback({ title: name, item, concept = null, share
 }) {
   const [playing, setPlaying] = useState(true);
   const [holding, setHolding] = useState(false);
+  const [mediaRatio, setMediaRatio] = useState(item.width && item.height ? item.width / item.height : undefined);
   const [ready, setReady] = useState(item.type === "concept");
   const [failed, setFailed] = useState(false);
   const [visible, setVisible] = useState(true);
   const [shareLink, setShareLink] = useState("");
   const [announcement, setAnnouncement] = useState("");
   const video = useRef<HTMLVideoElement>(null);
+  const mediaFrame = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const progress = useRef<HTMLSpanElement>(null);
   const elapsed = useRef(0);
@@ -147,6 +149,12 @@ export default function MediaPlayback({ title: name, item, concept = null, share
     const nextMuted = !player.muted;
     player.muted = nextMuted;
     onMute(nextMuted);
+  }
+
+  function imageLoaded() {
+    const image = mediaFrame.current?.querySelector("img");
+    if (image?.naturalHeight) setMediaRatio(image.naturalWidth / image.naturalHeight);
+    setReady(true);
   }
 
   function startGesture(event: PointerEvent<HTMLDivElement>) {
@@ -231,12 +239,16 @@ export default function MediaPlayback({ title: name, item, concept = null, share
       </div>
     </header>
     <div id={project ? "previewStage" : undefined} className={styles.stage}>
-      <div className={styles.stageFrame} data-direction={isVideo || ready || failed ? direction : undefined}
+      <div ref={mediaFrame} className={styles.stageFrame} data-direction={isVideo || ready || failed ? direction : undefined}
         onPointerDown={startGesture} onPointerUp={endGesture} onPointerCancel={cancelGesture}
         onLostPointerCapture={cancelGesture} onContextMenu={event => { if (gesture.current) event.preventDefault(); }}
         onDragStart={event => event.preventDefault()}>
         {failed ? <p role="status">{project ? "This media is unavailable." : "This story is no longer available."}</p> : isVideo
           ? <video ref={video} src={item.src} poster={item.poster} muted={muted} playsInline preload="auto" aria-label={item.caption || name}
+              onLoadedMetadata={event => {
+                const player = event.currentTarget;
+                if (player.videoHeight) setMediaRatio(player.videoWidth / player.videoHeight);
+              }}
               onError={() => { elapsed.current = 0; setFailed(true); }}
               onEnded={() => advance.current()}
               onTimeUpdate={event => {
@@ -247,44 +259,46 @@ export default function MediaPlayback({ title: name, item, concept = null, share
               }}>
               {item.captions && <track kind="captions" srcLang="en" label="English" src={item.captions}/>}
             </video>
-          : <Media item={item} concept={concept} onImageLoad={() => setReady(true)} onImageError={() => setFailed(true)}/>}
+          : <Media item={item} concept={concept} onImageLoad={imageLoaded} onImageError={() => setFailed(true)}/>}
       </div>
-      <div className={styles.stageControls}>
-        <div className={styles.playbackControls}>
-          <button type="button" className={styles.playerButton} aria-label={(playing ? "Pause " : "Play ") + unit} onClick={togglePlayback}>
-            <ControlIcon name={playing ? "pause" : "play"}/>
-          </button>
-          {isVideo && !failed && item.captions && <button type="button" className={styles.playerButton}
-            aria-label="Closed captions" aria-pressed={captions} onClick={() => {
-              const track = video.current?.textTracks[0];
-              if (!track) return;
-              track.mode = captions ? "disabled" : "showing";
-              setCaptions(!captions);
-            }}><ControlIcon name="captions"/></button>}
-          {isVideo && !failed && <button type="button" className={styles.playerButton}
-            aria-label={soundAction} title={soundAction} onClick={toggleSound}>
-            <ControlIcon name={muted ? "unmute" : "mute"}/>
-          </button>}
+      <div className={styles.mediaOverlay} style={mediaRatio && !failed ? { "--media-ratio": mediaRatio } as CSSProperties : undefined}>
+        <div className={styles.stageControls}>
+          <div className={styles.playbackControls}>
+            <button type="button" className={styles.playerButton} aria-label={(playing ? "Pause " : "Play ") + unit} onClick={togglePlayback}>
+              <ControlIcon name={playing ? "pause" : "play"}/>
+            </button>
+            {isVideo && !failed && item.captions && <button type="button" className={styles.playerButton}
+              aria-label="Closed captions" aria-pressed={captions} onClick={() => {
+                const track = video.current?.textTracks[0];
+                if (!track) return;
+                track.mode = captions ? "disabled" : "showing";
+                setCaptions(!captions);
+              }}><ControlIcon name="captions"/></button>}
+            {isVideo && !failed && <button type="button" className={styles.playerButton}
+              aria-label={soundAction} title={soundAction} onClick={toggleSound}>
+              <ControlIcon name={muted ? "unmute" : "mute"}/>
+            </button>}
+          </div>
+          <div className={styles.socialControls}>
+            <button type="button" className={styles.playerButton} aria-label={"Like " + unit} aria-pressed={liked} onClick={onLike}>
+              <ControlIcon name="like" filled={liked}/>
+            </button>
+            <button type="button" className={styles.playerButton} aria-label={"Share " + unit} onClick={() => void share()}>
+              <ControlIcon name="share"/>
+            </button>
+          </div>
         </div>
-        <div className={styles.socialControls}>
-          <button type="button" className={styles.playerButton} aria-label={"Like " + unit} aria-pressed={liked} onClick={onLike}>
-            <ControlIcon name="like" filled={liked}/>
+        {total > 1 && <div className={styles.stageNavigation}>
+          <button type="button" className={styles.playerButton} id={project ? "previewPrev" : undefined}
+            aria-label={"Previous " + unit} disabled={index === 0} onClick={() => onMove(-1)}>
+            <ControlIcon name="previous"/>
           </button>
-          <button type="button" className={styles.playerButton} aria-label={"Share " + unit} onClick={() => void share()}>
-            <ControlIcon name="share"/>
+          <button type="button" className={styles.playerButton} id={project ? "previewNext" : undefined}
+            aria-label={"Next " + unit} disabled={index + 1 === total} onClick={() => onMove(1)}>
+            <ControlIcon name="next"/>
           </button>
-        </div>
+        </div>}
       </div>
-      {total > 1 && <div className={styles.stageNavigation}>
-        <button type="button" className={styles.playerButton} id={project ? "previewPrev" : undefined}
-          aria-label={"Previous " + unit} disabled={index === 0} onClick={() => onMove(-1)}>
-          <ControlIcon name="previous"/>
-        </button>
-        <button type="button" className={styles.playerButton} id={project ? "previewNext" : undefined}
-          aria-label={"Next " + unit} disabled={index + 1 === total} onClick={() => onMove(1)}>
-          <ControlIcon name="next"/>
-        </button>
-      </div>}
     </div>
     {(item.caption || announcement || shareLink || children) && <footer className={styles.playerFooter}>
       {item.caption && <p className={styles.caption}>{item.caption}</p>}
