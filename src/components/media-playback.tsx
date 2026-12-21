@@ -81,6 +81,7 @@ export default function MediaPlayback({ title: name, item, concept = null, share
   const gesture = useRef<{ pointer: number; x: number; y: number; time: number } | null>(null);
   const isVideo = item.type === "video";
   const unit = project ? "media" : "story";
+  const footerCaption = project ? undefined : item.caption;
   const soundAction = muted ? "Unmute video" : "Mute video";
   const [captions, setCaptions] = useState(false);
   const running = playing && visible && !holding;
@@ -300,8 +301,8 @@ export default function MediaPlayback({ title: name, item, concept = null, share
         </div>}
       </div>
     </div>
-    {(item.caption || announcement || shareLink || children) && <footer className={styles.playerFooter}>
-      {item.caption && <p className={styles.caption}>{item.caption}</p>}
+    {(footerCaption || announcement || shareLink || children) && <footer className={styles.playerFooter}>
+      {footerCaption && <p className={styles.caption}>{footerCaption}</p>}
       {announcement && <p className={styles.feedback} role="status">{announcement}</p>}
       {shareLink && <label className={styles.shareLink}>{project ? "Copy project media link" : "Copy story link"}
         <input type="url" readOnly value={shareLink} onFocus={event => event.target.select()}/>

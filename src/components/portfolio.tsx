@@ -106,7 +106,6 @@ export function ProjectPreview() {
             <Media item={entry} concept={project.concept} thumb sizes={mediaSizes.previewThumb}/>
           </button>)}
         </div>}
-        {project.concept && <p className={styles.caption}>Illustrative concept.</p>}
         <div className={styles.projectLinks}>
           <a id="projectDetail" href={`/works/${selected.slug}/`}>View project ↗</a>
           <a id="conceptEnquiry" href={"/contact/?concept=" + encodeURIComponent(selected.name) + "&style=" + encodeURIComponent(selected.category) + "#book"}>
