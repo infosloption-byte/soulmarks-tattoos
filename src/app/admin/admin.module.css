@@ -795,3 +795,21 @@
   object-fit: contain;
   background: #140f0f;
 }
+
+.securitySections { display: grid; gap: 14px; margin-top: 14px; }
+.securitySections .form { max-width: 450px; }
+.securityList { display: grid; margin: 0; padding: 0; list-style: none; }
+.securityList li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding: 12px 0;
+  border-top: 1px solid #393333;
+  overflow-wrap: anywhere;
+}
+.securityList p { margin: 4px 0 0; }
+.securityButtons { display: flex; flex-wrap: wrap; gap: 8px; }
+.securityControl { display: grid; gap: 4px; }
+.securityCode { display: grid; gap: 4px; }

@@ -14,7 +14,8 @@ type Search = Record<string, string | string[] | undefined>;
 const parameter = (query: Search, key: string) => typeof query[key] === "string" ? query[key] : "";
 
 export default async function AdminWorkspace({ section = "overview", query = {} }: { section?: string; query?: Search }) {
-  const { client, user } = await requireVerifiedOwner();
+  const access = await requireVerifiedOwner();
+  const { client } = access;
   const range = parameter(query, "days");
   const days = section === "overview" && !["7", "30"].includes(range) ? await preferredDashboardDays() : range === "30" ? 30 : 7;
   const mediaFilter = parameter(query, "filter");
@@ -31,7 +32,7 @@ export default async function AdminWorkspace({ section = "overview", query = {} 
       {section === "inquiries" && <Inquiries client={client} search={parameter(query, "q")} filter={parameter(query, "status")} page={page}/>}
       {section === "media" && <MediaLibrary client={client} filter={["image","video","portfolio","stories"].includes(mediaFilter) ? mediaFilter : ""}/>}
       {section === "settings" && <WorkspaceSettings saved={parameter(query, "saved") === "1"}/>}
-      {section === "security" && <Security email={user.email}/>}
+      {section === "security" && <Security access={access}/>}
     </div>
   </DashboardShell>;
 }

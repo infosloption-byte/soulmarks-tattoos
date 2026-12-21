@@ -40,16 +40,29 @@ export async function isOwner(client: AdminClient, userId: string) {
 export async function getOwnerAccess() {
   const client = await createAdminClient();
   const { data: { user }, error } = await client.auth.getUser();
-  if (error || !user || !(await isOwner(client, user.id))) return null;
+  if (error || !user) return null;
 
-  const { data: assurance, error: assuranceError } =
-    await client.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (assuranceError) return null;
+  const { data: membership, error: membershipError } = await client.from("soulmarks_owners")
+    .select("account_role, mfa_required").eq("user_id", user.id).maybeSingle();
+  if (membershipError || !membership) return null;
 
+  const { data, error: claimsError } = await client.auth.getClaims();
+  if (claimsError || !data?.claims) return null;
+
+  const { aal, amr } = data.claims;
   const hasAuthenticator = user.factors?.some(factor =>
     factor.factor_type === "totp" && factor.status === "verified",
   );
-  return { client, user, verified: assurance.currentLevel === "aal2" && hasAuthenticator === true };
+  const totpMethods = (amr ?? []).filter(method => typeof method !== "string").filter(method => method.method === "totp");
+  const totpVerified = aal === "aal2" && hasAuthenticator === true && totpMethods.length > 0;
+  const now = Date.now() / 1000;
+  const recentTotp = totpVerified && totpMethods.some(method => method.timestamp >= now - 15 * 60 && method.timestamp <= now + 30);
+  return {
+    client, user, mfaRequired: membership.mfa_required === true, role: membership.account_role,
+    hasAuthenticator: hasAuthenticator === true,
+    verified: membership.mfa_required === false || totpVerified,
+    canManage: membership.account_role === "owner" && recentTotp,
+  };
 }
 
 export async function requireOwner() {

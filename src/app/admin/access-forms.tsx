@@ -21,12 +21,13 @@ export function SignInForm() {
   );
 }
 
-export function VerificationForm({ factorId }: { factorId: string }) {
+export function VerificationForm({ factorId, security = false }: { factorId: string; security?: boolean }) {
   const [error, action, pending] = useActionState(verifyCode, "");
 
   return (
     <form action={action} className={styles.form}>
       <input type="hidden" name="factorId" value={factorId} />
+      {security && <input type="hidden" name="purpose" value="security"/>}
       <label htmlFor="admin-code">Authenticator code</label>
       <input id="admin-code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required />
       {error && <p className={styles.error} role="alert">{error}</p>}
@@ -37,7 +38,7 @@ export function VerificationForm({ factorId }: { factorId: string }) {
   );
 }
 
-export function EnrollmentForm() {
+export function EnrollmentForm({ security = false }: { security?: boolean }) {
   const [setup, action, pending] = useActionState(enroll, { error: "" });
   if (setup.factorId && setup.qr && setup.secret) {
     return (
@@ -48,13 +49,14 @@ export function EnrollmentForm() {
           <summary>Enter the setup key manually</summary>
           <code>{setup.secret}</code>
         </details>
-        <VerificationForm factorId={setup.factorId} />
+        <VerificationForm factorId={setup.factorId} security={security} />
       </>
     );
   }
 
   return (
     <form action={action} className={styles.form}>
+      {security && <input type="hidden" name="purpose" value="security"/>}
       {setup.error && <p className={styles.error} role="alert">{setup.error}</p>}
       <button type="submit" className={styles.primary} disabled={pending}>
         {pending ? "Preparing setup…" : "Set up authenticator"}

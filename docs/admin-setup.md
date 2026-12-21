@@ -24,3 +24,13 @@ Vercel Preview builds return 404 for the admin routes, even if Supabase settings
 Confirm that anonymous sessions reach the sign-in page, an authenticated account outside the allowlist cannot open the admin area, and an owner session at AAL1 must verify an authenticator code before viewing the dashboard. Check that the published portfolio remains public and that the root admin route and sign-in page return private, no-store responses.
 
 To revoke someone’s admin access, remove their row from `public.soulmarks_owners`. The application checks membership on each protected request.
+
+## Admin accounts and recovery
+
+Apply the admin security migration before deploying the matching application. Existing owners retain access with mandatory 2FA. The Security page asks owners to verify with their authenticator before they can generate or revoke invitations, change login requirements, or disable accounts. The verification window is 15 minutes.
+
+To add an admin, create an invitation for their email address and share the one-time code and `/admin/accept/` URL with them privately. The code expires in 48 hours. Recipients use an existing Supabase account or confirm their email for a new account. Confirming an email does not grant admin access until the matching invitation is accepted. New admins set up an authenticator at their first sign-in.
+
+In Supabase Auth URL Configuration, set the production Site URL and allow `https://soulmarks-tattoos.vercel.app/admin/auth/callback/**` for the confirmation and recovery links. Keep the confirmation and recovery templates on the Supabase confirmation link flow. Configure custom SMTP for delivery to addresses outside the Supabase project team. Reset and confirmation links should be opened in the browser that requested them.
+
+Making 2FA optional changes the login requirement for that account. It preserves the enrolled authenticator for owner security checks. Disabling an admin revokes their sessions, and the Security activity list records invitation and access changes.

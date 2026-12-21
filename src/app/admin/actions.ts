@@ -31,9 +31,10 @@ export async function signIn(_previous: string, form: FormData): Promise<string>
 
 export type EnrollmentState = { error: string; factorId?: string; qr?: string; secret?: string };
 
-export async function enroll(_previous: EnrollmentState): Promise<EnrollmentState> {
-  const { client, verified } = await requireOwner();
-  if (verified) redirect("/admin/");
+export async function enroll(_previous: EnrollmentState, form: FormData): Promise<EnrollmentState> {
+  const security = form.get("purpose") === "security";
+  const { client, verified, role } = await requireOwner();
+  if (verified && !(security && role === "owner")) redirect("/admin/");
 
   const { data: factors, error: factorsError } = await client.auth.mfa.listFactors();
   const errorMessage = "Authenticator setup could not start. Try again.";
@@ -54,14 +55,15 @@ export async function enroll(_previous: EnrollmentState): Promise<EnrollmentStat
 export async function verifyCode(_previous: string, form: FormData): Promise<string> {
   const factorId = form.get("factorId");
   const code = form.get("code");
+  const security = form.get("purpose") === "security";
 
   if (typeof factorId !== "string" || !/^[0-9a-f-]{36}$/i.test(factorId) ||
     typeof code !== "string" || !/^\d{6}$/.test(code.trim())) {
     return codeError;
   }
 
-  const { client, verified } = await requireOwner();
-  if (verified) redirect("/admin/");
+  const { client, verified, role } = await requireOwner();
+  if (verified && !(security && role === "owner")) redirect("/admin/");
 
   const { data: factors, error: factorsError } = await client.auth.mfa.listFactors();
   if (factorsError) return codeError;
@@ -71,7 +73,7 @@ export async function verifyCode(_previous: string, form: FormData): Promise<str
 
   const { error } = await client.auth.mfa.challengeAndVerify({ factorId, code: code.trim() });
   if (error) return codeError;
-  redirect("/admin/");
+  redirect(security && role === "owner" ? "/admin/security/" : "/admin/");
 }
 
 async function endSession(client: Awaited<ReturnType<typeof createAdminClient>>) {
