@@ -46,7 +46,8 @@ test("homepage landscape reel defers loading and plays", async ({ page }) => {
   expect(await video.evaluate((element: HTMLVideoElement) => [element.videoWidth, element.videoHeight])).toEqual([1080, 608]);
   expect(videoRequests.length).toBeGreaterThan(0);
   await page.goto("/works/");
-  await expect(page.locator("#studioReel source")).toHaveAttribute("src", "/media/studio-reel.mp4");
+  await expect(page.locator("#studioReel")).toHaveCount(0);
+  await expect(page.locator("#work + #stories + .mini-cta .eyebrow")).toHaveText("03 / Tattoo enquiries");
 });
 test("consultation submits an enquiry and offers a follow-up message", async ({ page }) => {
   await page.route("**/api/inquiries/", async route => {
