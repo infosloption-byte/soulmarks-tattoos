@@ -1,4 +1,5 @@
 .section:global(.section) { padding-block: clamp(42px, 5vw, 76px); }
+:global(#work) + .section { padding-top: clamp(24px, 2.5vw, 38px); }
 .section + :global(#reels) { padding-top: clamp(42px, 5vw, 76px); }
 .header :global(h2.inline-title) { font-size: clamp(42px, 6.4vw, 92px); }
 
@@ -15,6 +16,16 @@
   overscroll-behavior-inline: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: thin;
+  scrollbar-color: #9b746e #2d2323;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .strip { scrollbar-width: auto; scrollbar-color: auto; }
+  .strip::-webkit-scrollbar { height: 6px; }
+  .strip::-webkit-scrollbar-track { background: #2d2323; border-radius: 999px; }
+  .strip::-webkit-scrollbar-thumb { background: #9b746e; border-radius: 999px; }
+  .strip::-webkit-scrollbar-thumb:hover { background: #c99d95; }
+  .strip::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 }
 
 .strip li { scroll-snap-align: start; min-width: 0; }
